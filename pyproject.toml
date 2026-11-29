@@ -29,10 +29,16 @@ py-modules = []
 # while aioesphomeapi caps it below 49 on Intel macOS, where cryptography 49+
 # ships no wheels. Restore the per-platform split, as esphome/aioesphomeapi#2022
 # proposes (see also esphome/esphome#22892).
+# Scoped to esphome's own requirement: `esphome compile` runs `uv pip install`
+# from this directory for the ESP-IDF Python environment, and uv applies
+# unscoped overrides there too, against ESP-IDF's cryptography<45 constraint.
+# Scoped overrides need uv 0.11.25 or later.
 # Remove once aioesphomeapi/esphome ship a fix.
 override-dependencies = [
-    "cryptography>=50.0.2; sys_platform != 'darwin' or platform_machine != 'x86_64'",
-    "cryptography>=48.0.1,<49; sys_platform == 'darwin' and platform_machine == 'x86_64'",
+    { package = { name = "esphome" }, dependencies = [
+        "cryptography>=50.0.2; sys_platform != 'darwin' or platform_machine != 'x86_64'",
+        "cryptography>=48.0.1,<49; sys_platform == 'darwin' and platform_machine == 'x86_64'",
+    ] },
 ]
 
 [tool.ruff]
