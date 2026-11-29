@@ -23,6 +23,18 @@ build-backend = "setuptools.build_meta"
 # Ships YAML + workflows + scripts, not an importable package.
 py-modules = []
 
+[tool.uv]
+# uv resolves for every platform at once. ESPHome 2026.11.0 pins
+# cryptography==50.0.2 everywhere (2026.10.2 still had 48.0.1 on Intel macOS),
+# while aioesphomeapi caps it below 49 on Intel macOS, where cryptography 49+
+# ships no wheels. Restore the per-platform split, as esphome/aioesphomeapi#2022
+# proposes (see also esphome/esphome#22892).
+# Remove once aioesphomeapi/esphome ship a fix.
+override-dependencies = [
+    "cryptography>=50.0.2; sys_platform != 'darwin' or platform_machine != 'x86_64'",
+    "cryptography>=48.0.1,<49; sys_platform == 'darwin' and platform_machine == 'x86_64'",
+]
+
 [tool.ruff]
 line-length = 88
 
