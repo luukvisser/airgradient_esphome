@@ -9,6 +9,9 @@ updates:
     directory: "/" # Location of package manifests
     schedule:
       interval: "daily"
+    ignore:
+      # ESPHome pins PyYAML exactly; our pyyaml pin follows ESPHome's.
+      - dependency-name: "pyyaml"
   - package-ecosystem: "github-actions"
     directory: "/" # Scans .github/workflows
     schedule:
