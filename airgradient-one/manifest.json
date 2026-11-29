@@ -1,22 +1,22 @@
 {
   "name": "AirGradient ONE",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "home_assistant_domain": "esphome",
-  "new_install_prompt_erase": false,
+  "new_install_prompt_erase": true,
   "builds": [
     {
       "chipFamily": "ESP32-C3",
       "parts": [
         {
-          "path": "firmware/latest/airgradient-one.factory.bin",
+          "path": "firmware/2.0.1/airgradient-one.factory.bin",
           "offset": 0
         }
       ],
       "ota": {
-        "path": "firmware/latest/airgradient-one.ota.bin",
-        "md5": "1e27de8f14538012b540011809593f62",
-        "release_url": "https://github.com/luukvisser/airgradient_esphome/releases/tag/airgradient-one%2Fv2.0.0",
-        "summary": "AirGradient ONE firmware v2.0.0"
+        "path": "firmware/2.0.1/airgradient-one.ota.bin",
+        "md5": "17ba0da6bb0eaf53fec83e2abd05cbac",
+        "release_url": "https://github.com/luukvisser/airgradient_esphome/releases/tag/airgradient-one%2Fv2.0.1",
+        "summary": "AirGradient ONE firmware v2.0.1"
       }
     }
   ]
