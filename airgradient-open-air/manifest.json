@@ -1,22 +1,22 @@
 {
   "name": "AirGradient Open Air",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "home_assistant_domain": "esphome",
-  "new_install_prompt_erase": false,
+  "new_install_prompt_erase": true,
   "builds": [
     {
       "chipFamily": "ESP32-C3",
       "parts": [
         {
-          "path": "firmware/latest/airgradient-open-air.factory.bin",
+          "path": "firmware/2.0.1/airgradient-open-air.factory.bin",
           "offset": 0
         }
       ],
       "ota": {
-        "path": "firmware/latest/airgradient-open-air.ota.bin",
-        "md5": "afb03eec1bdb4889009de399b8dd6cdf",
-        "release_url": "https://github.com/luukvisser/airgradient_esphome/releases/tag/airgradient-open-air%2Fv2.0.0",
-        "summary": "AirGradient Open Air firmware v2.0.0"
+        "path": "firmware/2.0.1/airgradient-open-air.ota.bin",
+        "md5": "e8d91fae189435a41837893e6c7a3752",
+        "release_url": "https://github.com/luukvisser/airgradient_esphome/releases/tag/airgradient-open-air%2Fv2.0.1",
+        "summary": "AirGradient Open Air firmware v2.0.1"
       }
     }
   ]

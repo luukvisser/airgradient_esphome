@@ -43,8 +43,9 @@
     <p class="subtitle">
       Firmware built with <a href="https://esphome.io/">ESPHome</a>. Connect a
       device over USB in Chrome or Edge on desktop and click Install. Already
-      flashed? Devices poll their manifest every six hours and surface updates
-      as a <em>Firmware Update</em> entity in Home Assistant.
+      flashed? Devices check their manifest every 24 hours by default and
+      offer new versions through the <em>Firmware Update</em> entity in Home
+      Assistant, where you choose when to install.
     </p>
 
     <div class="device">
@@ -63,10 +64,10 @@
   <h2>AirGradient Open Air</h2>
   <p>Outdoor air-quality monitor (O-1PST) — PM2.5, CO₂, VOC/NOx, temp/humidity.</p>
   <p class="meta">
-    Latest version: <strong>v2.0.0</strong> &middot;
+    Latest version: <strong>v2.0.1</strong> &middot;
     Chip: <code>ESP32-C3</code> &middot;
     <a href="airgradient-open-air/manifest.json">manifest.json</a> &middot;
-    <a href="https://github.com/luukvisser/airgradient_esphome/releases/tag/airgradient-open-air%2Fv2.0.0">release notes</a>
+    <a href="https://github.com/luukvisser/airgradient_esphome/releases/tag/airgradient-open-air%2Fv2.0.1">release notes</a>
   </p>
   <esp-web-install-button manifest="airgradient-open-air/manifest.json"></esp-web-install-button>
 </div>
