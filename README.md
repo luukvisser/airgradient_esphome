@@ -59,15 +59,19 @@ Every device is declared in [`devices.yaml`](devices.yaml):
 ## Notable changes from upstream
 
 - **LED**: `led_co2` replaced by `led_combo` — eleven selectable modes, health-based
-  thresholds, perceptual brightness correction, LED fade effect, plus an HA-triggerable
-  left-LED notification overlay (configurable duration, color, and brightness). See
-  [docs/led.md](docs/led.md).
+  thresholds, perceptual brightness correction, LED fade effect, plus a left-LED
+  notification switch for Home Assistant automations (on until switched off; color and
+  brightness configurable). See [docs/led.md](docs/led.md).
 - **Display**: multi-page OLED with ten selectable pages plus a boot page, including an
   optional clock variant of the default page (Home Assistant time, with humidity moved
   into the NOx slot). See [docs/display.md](docs/display.md).
 - **CI/CD**: full automated release pipeline — `validate.yml`, `build-firmware.yml`,
   `devices.yaml` registry, OTA via `update.http_request`. See
   [CONTRIBUTING.md](CONTRIBUTING.md).
+- **Security & network**: encrypted API with a key set from Home Assistant, switches to
+  turn off the web server, Bluetooth, OTA uploads and the fallback hotspot, an optional
+  web password and verified HTTPS (see [Security & network](#security--network)); a
+  Wi-Fi power-save select and a selectable update-check interval.
 - **Scope**: D1 Mini / ESP8266 support removed; targets ESP32-C3 only.
 - **Identity**: `name_add_mac_suffix: true`; project name `luukvisser.airgradient-one`.
 
@@ -79,11 +83,11 @@ An extensive comparison of every configurable feature, sensor, and toggle across
 three firmwares an AirGradient ONE / Open Air owner is likely to choose between. The
 columns are pinned to specific released versions so it is clear what is being compared:
 
-| Column                  | Project                                                                               | Version compared                                        |
-| ----------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| **AirGradient (stock)** | [airgradienthq/arduino](https://github.com/airgradienthq/arduino)                     | `3.6.x` (stable `3.6.2`; IAQS/SPS30 pre-releases 3.6.6) |
-| **MallocArray**         | [MallocArray/airgradient_esphome](https://github.com/MallocArray/airgradient_esphome) | `5.3.7`                                                 |
-| **This repo**           | [luukvisser/airgradient_esphome](https://github.com/luukvisser/airgradient_esphome)   | `airgradient-one/v1.7.0`, `airgradient-open-air/v1.1.2` |
+| Column                  | Project                                                                                                                                  | Version compared                                                                  |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| **AirGradient (stock)** | [Open-Air-Foundation/firmware-one-openair](https://github.com/Open-Air-Foundation/firmware-one-openair) (formerly airgradienthq/arduino) | `3.6.x` (stable `3.6.2`; IAQS/SPS30 pre-releases 3.6.6); `3.7.x` not compared yet |
+| **MallocArray**         | [MallocArray/airgradient_esphome](https://github.com/MallocArray/airgradient_esphome)                                                    | `5.3.7`                                                                           |
+| **This repo**           | [luukvisser/airgradient_esphome](https://github.com/luukvisser/airgradient_esphome)                                                      | `airgradient-one/v2.0.1`, `airgradient-open-air/v2.0.1`                           |
 
 **Legend for how a setting is changed:**
 
@@ -113,9 +117,10 @@ same knobs to live entities (✅) you can change from Home Assistant or the web 
 **with no rebuild**. The settings that move from compile-time to runtime:
 
 | Setting                            | MallocArray (compile-time ⚙️)                      | This repo (runtime ✅)                          |
-| ---------------------------------- | -------------------------------------------------- | ----------------------------------------------- |
+| ---------------------------------- | -------------------------------------------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | LED indicator mode                 | ⚙️ fixed by which `led_*.yaml` package you include | ✅ **LED Mode** select — 11 modes, live         |
 | CO₂ offset (ppm)                   | ⚙️ `co2_offset` substitution                       | ✅ **CO₂ Offset** number                        |
+| CO₂ pressure compensation          | ❌                                                 | ❌                                              | ✅ number 800–1100 hPa, def 1013.25 (no change); local pressure from HA scales the span above 400 ppm (+1.6 %/kPa, S8 spec) |
 | CO₂ ABC interval (days)            | ⚙️/❌ fixed default (only on/off exposed)          | ✅ **ABC Interval** select (7/14/30/90/180)     |
 | PM2.5 batch / SLR correction       | ⚙️ `pm_2_5_scaling_factor` / `pm_2_5_intercept`    | ✅ **Batch Preset** select                      |
 | PM2.5 custom intercept / scaling   | ⚙️ substitutions                                   | ✅ **Intercept** + **Scaling Factor** numbers   |
@@ -154,19 +159,20 @@ Everything below repeats these in context alongside the stock-firmware equivalen
 | Custom server / HTTP domain               | 📱🔧 `httpDomain`            | ❌                                      | ⚙️ URL pinned                           |
 | Offline mode                              | 📱🔧 `offlineMode`           | ➖ local                                | ➖ local                                |
 | Config source (`local`/`cloud`/`both`)    | 📱🔧 `configurationControl`  | ➖ local                                | ➖ local                                |
+| Wi-Fi power save                          | ❌                           | ⚙️ `power_save_mode: LIGHT` (fixed)     | ✅ select: Off / Light / High, def Off  |
 
 ### Provisioning & updates
 
-| Feature                                 | AirGradient (stock)         | MallocArray                   | This repo                            |
-| --------------------------------------- | --------------------------- | ----------------------------- | ------------------------------------ |
-| Wi-Fi AP fallback + captive portal      | ✅                          | ✅                            | ✅                                   |
-| Improv BLE provisioning                 | ❌                          | ❌                            | ✅ `improv_ble`                      |
-| Improv Serial provisioning              | ❌                          | ❌                            | ✅ `improv_serial`                   |
-| OTA firmware update                     | 📱 cloud OTA                | ✅ ESPHome                    | ✅ `http_request` manifest + ESPHome |
-| Automatic new-firmware check            | ✅ polls AirGradient server | ❌ manual (ESPHome dashboard) | ✅ polls manifest, 24 h default      |
-| Dashboard adoption (`dashboard_import`) | ➖                          | ✅                            | ✅                                   |
-| Factory reset                           | 🔧 config / hold            | ✅ button                     | ✅ button                            |
-| Safe-mode reboot                        | ❌                          | ✅ switch                     | ✅ button (`safe_mode`)              |
+| Feature                                 | AirGradient (stock)         | MallocArray                   | This repo                                                     |
+| --------------------------------------- | --------------------------- | ----------------------------- | ------------------------------------------------------------- |
+| Wi-Fi AP fallback + captive portal      | ✅                          | ✅                            | ✅                                                            |
+| Improv BLE provisioning                 | ❌                          | ❌                            | ✅ `improv_ble`                                               |
+| Improv Serial provisioning              | ❌                          | ❌                            | ✅ `improv_serial`                                            |
+| OTA firmware update                     | 📱 cloud OTA                | ✅ ESPHome                    | ✅ `http_request` manifest + ESPHome                          |
+| Automatic new-firmware check            | ✅ polls AirGradient server | ❌ manual (ESPHome dashboard) | ✅ polls manifest; select Off / 6 h / 24 h / weekly, def 24 h |
+| Dashboard adoption (`dashboard_import`) | ➖                          | ✅                            | ✅                                                            |
+| Factory reset                           | 🔧 config / hold            | ✅ button                     | ✅ button                                                     |
+| Safe-mode reboot                        | ❌                          | ✅ switch                     | ✅ button (`safe_mode`); also after 5 failed boots            |
 
 ### Security & network
 
@@ -190,21 +196,21 @@ Everything below repeats these in context alongside the stock-firmware equivalen
 
 ### Sensors reported
 
-| Feature                              | AirGradient (stock)    | MallocArray             | This repo              |
-| ------------------------------------ | ---------------------- | ----------------------- | ---------------------- |
-| PM2.5 / PM10 / PM1.0                 | ✅                     | ✅                      | ✅                     |
-| PM2.5 reading precision              | rounded to whole µg/m³ | rounded to whole µg/m³  | ✅ decimal (x.x µg/m³) |
-| PM0.3 particle count                 | ✅                     | ✅                      | ✅                     |
-| CO₂ (SenseAir S8)                    | ✅                     | ✅                      | ✅                     |
-| Temperature & humidity               | ✅                     | ✅                      | ✅                     |
-| Humidity reading precision           | rounded to whole %     | 1 decimal (x.x %)       | rounded to whole %     |
-| VOC index / NOx index (SGP41)        | ✅                     | ✅                      | ✅                     |
-| PM2.5 AQI (US)                       | 📱 `pmStandard=us-aqi` | ⚙️ `sensor_nowcast_aqi` | ✅ PM2.5 AQI sensor    |
-| NowCast AQI                          | ❌                     | ⚙️ `sensor_nowcast_aqi` | ❌                     |
-| GO IAQS score (on-device)            | ✅ (3.6.6+)            | ❌                      | ✅ score + summary     |
-| Wi-Fi RSSI                           | ✅                     | ✅                      | ✅                     |
-| Uptime                               | ✅ boot count          | ✅                      | ✅                     |
-| Diagnostics (heap / CPU temp / loop) | limited                | ✅ `diagnostic_esp32`   | ✅ `diagnostic_esp32`  |
+| Feature                              | AirGradient (stock)    | MallocArray             | This repo                                  |
+| ------------------------------------ | ---------------------- | ----------------------- | ------------------------------------------ |
+| PM2.5 / PM10 / PM1.0                 | ✅                     | ✅                      | ✅                                         |
+| PM2.5 reading precision              | rounded to whole µg/m³ | rounded to whole µg/m³  | ✅ 2 decimals (x.xx µg/m³)                 |
+| PM0.3 particle count                 | ✅                     | ✅                      | ✅                                         |
+| CO₂ (SenseAir S8)                    | ✅                     | ✅                      | ✅                                         |
+| Temperature & humidity               | ✅                     | ✅                      | ✅                                         |
+| Humidity reading precision           | rounded to whole %     | 1 decimal (x.x %)       | ✅ 2 decimals (ONE) · 1 decimal (Open Air) |
+| VOC index / NOx index (SGP41)        | ✅                     | ✅                      | ✅                                         |
+| PM2.5 AQI (US)                       | 📱 `pmStandard=us-aqi` | ⚙️ `sensor_nowcast_aqi` | ✅ PM2.5 AQI sensor                        |
+| NowCast AQI                          | ❌                     | ⚙️ `sensor_nowcast_aqi` | ❌                                         |
+| GO IAQS score (on-device)            | ✅ (3.6.6+)            | ❌                      | ✅ score + summary                         |
+| Wi-Fi RSSI                           | ✅                     | ✅                      | ✅                                         |
+| Uptime                               | ✅ boot count          | ✅                      | ✅                                         |
+| Diagnostics (heap / CPU temp / loop) | limited                | ✅ `diagnostic_esp32`   | ✅ `diagnostic_esp32`                      |
 
 ### Calibration & correction
 
@@ -219,7 +225,7 @@ Everything below repeats these in context alongside the stock-firmware equivalen
 | CO₂ manual calibration (400 ppm)          | 📱🔧 `co2CalibrationRequested`         | ✅ button                                                    | ✅ button                                                                                   |
 | CO₂ ABC enable / disable                  | 🔧 (via `abcDays`)                     | ✅ switch                                                    | ✅ switch (def on)                                                                          |
 | CO₂ ABC interval                          | 📱🔧 `abcDays` (0–200, def 8)          | ❌ not exposed (SenseAir default)                            | ✅ select: 7 / 14 / 30 / 90 / 180 days, def 14                                              |
-| CO₂ offset (ppm)                          | ❌                                     | ⚙️ `co2_offset`, def 0                                       | ✅ number: −400 … 400, def 22                                                               |
+| CO₂ offset (ppm)                          | ❌                                     | ⚙️ `co2_offset`, def 0                                       | ✅ number: −400 … 400, def 27                                                               |
 | Temp scale / offset                       | 📱🔧 `corrections.atmp`                | ⚙️ baked-in outdoor compensation (no range)                  | ✅ scale 0.5–2.0 def 1.0 · offset −10 … 10 °C def 0                                         |
 | Humidity scale / offset                   | 📱🔧 `corrections.rhum`                | ⚙️ baked-in outdoor compensation (no range)                  | ✅ scale 0.5–2.0 def 1.0 · offset −20 … 20 % def 0                                          |
 | Temp/humidity reset to defaults           | ➖                                     | ❌                                                           | ✅ reset buttons                                                                            |
@@ -285,24 +291,24 @@ has no batch list — you enter the scaling factor by hand as a substitution.
 
 ### LED bar
 
-| Feature                                  | AirGradient (stock)                              | MallocArray                                    | This repo                                                                                            |
-| ---------------------------------------- | ------------------------------------------------ | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| LED bar on / off                         | 📱🔧 `ledBarMode=off`                            | ✅ toggle                                      | ✅ **Off** mode                                                                                      |
-| LED brightness                           | 📱🔧 `ledBarBrightness` (0–100)                  | ✅ slider 0–100 %, def 100                     | ✅ slider 0–100 %, def 35                                                                            |
-| Perceptual (gamma) brightness correction | ❌                                               | ❌                                             | ✅                                                                                                   |
-| Edge-fade / bar softening                | ❌                                               | ✅ fade 0–100, def 20                          | ✅ **LED Fade %** 0–100, def 15                                                                      |
-| Mode selectable **at runtime**           | 📱🔧 `ledBarMode`                                | ❌ fixed by which `led_*` package              | ✅ **LED Mode** select (11), def CO₂ Bar                                                             |
-| CO₂ mode                                 | 📱 `co2`                                         | ⚙️ `led_co2.yaml`                              | ✅                                                                                                   |
-| PM2.5 mode                               | 📱 `pm`                                          | ⚙️ `led_pm25.yaml`                             | ✅                                                                                                   |
-| VOC mode                                 | ❌                                               | ⚙️ `led_tvoc.yaml`                             | ✅                                                                                                   |
-| Combo (CO₂+PM2.5+VOC) modes              | ❌                                               | ⚙️ `led_combo.yaml` (one layout)               | ✅ several layouts                                                                                   |
-| Graduated single-metric bar (fill)       | ❌                                               | ❌                                             | ✅ CO₂ Bar / PM2.5 Bar                                                                               |
-| Half-lit LED for sub-step resolution     | ❌                                               | ❌                                             | ✅ CO₂ Bar / PM2.5 Bar                                                                               |
-| GO IAQS LED mode                         | 📱 `iaqs` (3.6.6+)                               | ❌                                             | ✅                                                                                                   |
-| LED test sequence                        | 📱🔧 `ledBarTestRequested`                       | ❌                                             | ✅ **Test** mode                                                                                     |
-| HA notification overlay (leftmost LED)   | ❌                                               | ❌                                             | ✅ **Left LED Notification** button — temporary; duration 1–300 s, color, brightness (or follow bar) |
-| Color thresholds                         | ❌ fixed                                         | ⚙️ substitutions                               | ⚙️ substitutions                                                                                     |
-| LED refresh cadence                      | firmware loop — repainted each measurement cycle | repainted on every sensor publish (`on_value`) | fixed **5 s tick, synced with the display** + instant repaint on control change                      |
+| Feature                                  | AirGradient (stock)                              | MallocArray                                    | This repo                                                                                      |
+| ---------------------------------------- | ------------------------------------------------ | ---------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| LED bar on / off                         | 📱🔧 `ledBarMode=off`                            | ✅ toggle                                      | ✅ **Off** mode                                                                                |
+| LED brightness                           | 📱🔧 `ledBarBrightness` (0–100)                  | ✅ slider 0–100 %, def 100                     | ✅ slider 0–100 %, def 35                                                                      |
+| Perceptual (gamma) brightness correction | ❌                                               | ❌                                             | ✅                                                                                             |
+| Edge-fade / bar softening                | ❌                                               | ✅ fade 0–100, def 20                          | ✅ **LED Fade %** 0–100, def 15                                                                |
+| Mode selectable **at runtime**           | 📱🔧 `ledBarMode`                                | ❌ fixed by which `led_*` package              | ✅ **LED Mode** select (11), def CO₂ Bar                                                       |
+| CO₂ mode                                 | 📱 `co2`                                         | ⚙️ `led_co2.yaml`                              | ✅                                                                                             |
+| PM2.5 mode                               | 📱 `pm`                                          | ⚙️ `led_pm25.yaml`                             | ✅                                                                                             |
+| VOC mode                                 | ❌                                               | ⚙️ `led_tvoc.yaml`                             | ✅                                                                                             |
+| Combo (CO₂+PM2.5+VOC) modes              | ❌                                               | ⚙️ `led_combo.yaml` (one layout)               | ✅ several layouts                                                                             |
+| Graduated single-metric bar (fill)       | ❌                                               | ❌                                             | ✅ CO₂ Bar / PM2.5 Bar                                                                         |
+| Half-lit LED for sub-step resolution     | ❌                                               | ❌                                             | ✅ CO₂ Bar / PM2.5 Bar                                                                         |
+| GO IAQS LED mode                         | 📱 `iaqs` (3.6.6+)                               | ❌                                             | ✅                                                                                             |
+| LED test sequence                        | 📱🔧 `ledBarTestRequested`                       | ❌                                             | ✅ **Test** mode                                                                               |
+| HA notification overlay (leftmost LED)   | ❌                                               | ❌                                             | ✅ **Left LED Notification** switch — on until switched off; color, brightness (or follow bar) |
+| Color thresholds                         | ❌ fixed                                         | ⚙️ substitutions                               | ⚙️ substitutions                                                                               |
+| LED refresh cadence                      | firmware loop — repainted each measurement cycle | repainted on every sensor publish (`on_value`) | fixed **5 s tick, synced with the display** + instant repaint on control change                |
 
 #### LED bar scale & colours
 
