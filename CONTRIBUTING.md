@@ -16,7 +16,7 @@ environment, conventions, and the process for common contribution types.
 │   ├── led.yaml                           # WS2812 LED strip base (brightness, fade)
 │   ├── led_combo.yaml                     # 11-LED strip: ten selectable modes
 │   ├── display_sh1106_multi_page.yaml     # multi-page OLED with per-page HA switches
-│   ├── sensor_pms5003.yaml                # PM2.5 (PMS5003, with EPA correction)
+│   ├── sensor_pms5003.yaml                # PM2.5 (PMS5003, with EPA / batch correction)
 │   ├── sensor_pms5003t.yaml               # PM2.5 + temp/humidity variant (PMS5003T)
 │   ├── sensor_s8.yaml                     # CO2 (SenseAir S8)
 │   ├── sensor_sgp41.yaml                  # VOC + NOx (SGP41)
@@ -39,6 +39,7 @@ environment, conventions, and the process for common contribution types.
 ├── scripts/
 │   ├── build_manifest.py           # writes per-device manifest.json
 │   └── build_landing_page.py       # rebuilds the Pages index listing every device
+├── tests/host/                     # runs the sensor lambdas on a computer, see its README
 ├── pyproject.toml                  # pins esphome + pyyaml
 ├── .github/workflows/
 │   ├── build-firmware.yml          # tag-driven build + release + Pages
@@ -62,6 +63,13 @@ Validate a config without building firmware:
 
 ```bash
 esphome config airgradient-one.yaml
+```
+
+After changing a lambda in a sensor package, run the [host tests](tests/host/README.md)
+(CI does not run them):
+
+```bash
+tests/host/run.sh
 ```
 
 Build firmware locally:
