@@ -20,6 +20,7 @@ template<class T> T &id(T &v) { return v; }
 
 struct Range {
   float lo, hi;
+  float initial = NAN;  // the value on a new device
 };
 struct Sensor {
   float state = NAN;

@@ -12,7 +12,7 @@ tests/host/selftest.sh              # checks that run.sh notices mistakes
 
 `extract.py` takes the lambdas from `packages/*.yaml` on every run, so the tests always
 use the current code. It stops when a lambda is renamed or moved, when a filter is added
-before or after a tested PM2.5 or humidity lambda or after a temperature, AQI or score
+before or after a tested PM2.5, temperature or humidity lambda or after an AQI or score
 lambda, or when a PM2.5, temperature, humidity or CO2 ABC interval setting is no longer
 restored after a restart. `stubs.h` replaces the ESPHome objects, and `harness.cpp`
 feeds random and edge values and checks properties. The same seed gives the same run.
@@ -21,10 +21,11 @@ Below 1000 rounds not every check may get its turn; the output then says how man
 Exit code: 0 all checks pass, 1 a check failed, 2 anything else: wrong arguments, the
 sandbox or the build did not work, a sanitizer error, or the 600 s limit.
 
-Needs Linux with `g++` 12 or newer (tested with 14.2), `bubblewrap` and `python3-yaml`.
-The code is built and run without network and with the repository read-only. CI does not
-run these tests.
+Needs Linux with `g++` 12 or newer (tested with 13.3 and 14.2), `bubblewrap` and
+`python3-yaml`. The code is built and run without network and with the repository
+read-only. CI runs both scripts when `packages/` or `tests/host/` changes.
 
-Not covered: default values and steps of the settings, which sensor output feeds which
-id, timing, Wi-Fi, real sensors, ESPHome itself, filters after the CO2 lambda, the LED
-and display code, and the VOC/NOx package. The stubs are written from ESPHome 2026.11.1.
+Not covered: the steps of the settings, the defaults of the CO2 settings, the reset
+buttons, changes made in a device YAML, which sensor output feeds which id, timing,
+Wi-Fi, real sensors, ESPHome itself, filters after the CO2 lambda, the LED and display
+code, and the VOC/NOx package. The stubs are written from ESPHome 2026.11.1.

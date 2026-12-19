@@ -179,13 +179,14 @@ static const std::vector<Batch> PMS5003T_TABLE = {
 struct Pm {
   const std::vector<Batch> &table;
   const std::vector<std::string> &options;
+  const std::string &initial;
   void (*choose)(std::string);
   std::optional<float> (*pm25)();
   Range factor, intercept;
 };
 static const Pm PM[] = {
-    {PMS5003_TABLE, sensor_pms5003_pm_2_5_batch_preset, pms_preset, pms_pm25, sensor_pms5003_pm_2_5_scaling_factor, sensor_pms5003_pm_2_5_intercept},
-    {PMS5003T_TABLE, sensor_pms5003t_pm_2_5_batch_preset, pmst_preset, pmst_pm25, sensor_pms5003t_pm_2_5_scaling_factor, sensor_pms5003t_pm_2_5_intercept}};
+    {PMS5003_TABLE, sensor_pms5003_pm_2_5_batch_preset, sensor_pms5003_pm_2_5_batch_preset_default, pms_preset, pms_pm25, sensor_pms5003_pm_2_5_scaling_factor, sensor_pms5003_pm_2_5_intercept},
+    {PMS5003T_TABLE, sensor_pms5003t_pm_2_5_batch_preset, sensor_pms5003t_pm_2_5_batch_preset_default, pmst_preset, pmst_pm25, sensor_pms5003t_pm_2_5_scaling_factor, sensor_pms5003t_pm_2_5_intercept}};
 
 static bool close(double got, double want) { return isnan(want) ? isnan(got) : std::fabs(got - want) < 1e-4 * (1 + want); }
 
@@ -370,7 +371,19 @@ static void pm_fixed() {
   }
   pm_2_5.state = 325.1f;
   CHECK("AQI: the last band runs to 325.4", std::fabs(get(pmst_aqi()) - 499.40f) < 0.05f, "aqi=%g", get(pmst_aqi()));
-  for (const Pm &p : PM) preset_checks(p);
+  for (const Pm &p : PM) {
+    // A new device: no batch correction, so raw 20 at 50 % humidity with the EPA formula.
+    pm_2_5_batch_preset.option = p.initial;
+    pm_2_5_scaling_factor.state = p.factor.initial;
+    pm_2_5_intercept.state = p.intercept.initial;
+    // 7 particles: no other factor, and no other intercept, gives the raw value of 20.
+    pm_0_3um.state = 7;
+    pm_2_5_raw.state = 20;
+    humidity_raw.state = 50;
+    CHECK("PM2.5: no batch preset on a new device", p.initial == "None (manual)", "got=%s", p.initial.c_str());
+    CHECK("PM2.5: default settings give raw with the EPA formula", std::fabs(get(p.pm25()) - 11.92) < 0.001, "got=%g", get(p.pm25()));
+    preset_checks(p);
+  }
   // Fixed outcomes of the formula, worked out by hand.
   pm_2_5_batch_preset.option = "None (manual)";
   humidity_raw.state = 50;
@@ -400,9 +413,15 @@ static void pm_fixed() {
 // ---- Temperature and humidity ---------------------------------------------
 static void climate_round() {
   const float x = rndf(0, 100), t = rndf(-40, 85);
-  humidity_scale.state = temp_scale.state = 1;
-  humidity_offset.state = temp_offset.state = 0;
+  const auto defaults = [](Range hs, Range ho, Range ts, Range to) {
+    humidity_scale.state = hs.initial;
+    humidity_offset.state = ho.initial;
+    temp_scale.state = ts.initial;
+    temp_offset.state = to.initial;
+  };
+  defaults(sensor_sht40_humidity_scale, sensor_sht40_humidity_offset, sensor_sht40_temp_scale, sensor_sht40_temp_offset);
   CHECK("SHT40: defaults change nothing", get(sht_humidity(x)) == x && get(sht_temp(t)) == t, "x=%g t=%g", x, t);
+  defaults(sensor_pms5003t_humidity_scale, sensor_pms5003t_humidity_offset, sensor_pms5003t_temp_scale, sensor_pms5003t_temp_offset);
   CHECK("PMS5003T: default temperature rises", get(pmst_temp(t + 0.1f)) > get(pmst_temp(t)), "t=%g", t);
   const auto limited = [](double v) { return std::min(100.0, std::max(0.0, v)); };
   CHECK("PMS5003T: AirGradient's humidity correction", std::fabs(get(pmst_humidity(x)) - limited(x * 1.259 + 7.34)) < 1e-3, "raw=%g", x);
@@ -500,7 +519,7 @@ static void api_round() {
 }
 
 // Update this when you add or remove a check: a check that no longer runs must be noticed.
-static const size_t CHECKS = 66;
+static const size_t CHECKS = 68;
 
 int main(int argc, char **argv) {
   const unsigned long seed = argc > 1 ? strtoul(argv[1], nullptr, 10) : 1;

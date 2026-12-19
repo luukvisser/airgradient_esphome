@@ -43,6 +43,7 @@ environment, conventions, and the process for common contribution types.
 ├── pyproject.toml                  # pins esphome + pyyaml
 ├── .github/workflows/
 │   ├── build-firmware.yml          # tag-driven build + release + Pages
+│   ├── host-tests.yml              # runs tests/host
 │   └── validate.yml                # PR-time config validation, matrixed
 └── README.md
 ```
@@ -65,8 +66,8 @@ Validate a config without building firmware:
 esphome config airgradient-one.yaml
 ```
 
-After changing a lambda in a sensor package, run the [host tests](tests/host/README.md)
-(CI does not run them):
+After changing a lambda in a sensor package, run the [host tests](tests/host/README.md),
+as CI does:
 
 ```bash
 tests/host/run.sh
