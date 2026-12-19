@@ -161,7 +161,10 @@ The sensor is polled every 30 s (fan runs continuously) and PM readings are aver
 published every 60 s via `throttle_average` filters. Stopping the fan between readings
 causes unstable spin-up readings, so a sub-2-minute duty cycle is not used.
 
-An EPA correction algorithm is applied. Per-device calibration controls are exposed:
+An EPA correction algorithm is applied, except with a Batch Preset that uses
+AirGradient's Palas factor: below 31 µg/m³ that factor already matches a reference
+instrument, and from 31 µg/m³ up PM2.5 is the raw sensor value, as in AirGradient's
+firmware. A value of zero or less reads 0. Per-device calibration controls are exposed:
 
 ```yaml
 substitutions:
@@ -171,9 +174,13 @@ substitutions:
 
 A **Batch Preset** select lets you apply AirGradient's published batch-specific scaling
 factors (post-2023-10-30 batches) without manual tuning. An **Intercept** number and
-**Scaling Factor** number allow fully custom calibration.
+**Scaling Factor** number allow fully custom calibration. The EPA correction is applied
+to values typed by hand, also while a Palas preset is selected, unless they are that
+preset's own factor (also rounded to three decimals) with intercept 0. So type a
+Plantower factor, never a Palas one. With batch correction on, PM2.5 is unknown until
+the first PM0.3 count arrives after a restart.
 
-Reports: PM2.5 (EPA-corrected), PM2.5 Raw, PM10, PM1.0, PM0.3 particle count, PM2.5 AQI.
+Reports: PM2.5 (corrected), PM2.5 Raw, PM10, PM1.0, PM0.3 particle count, PM2.5 AQI.
 
 ### `sensor_pms5003t.yaml`
 

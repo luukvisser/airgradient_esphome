@@ -1,4 +1,5 @@
-# Plantower PMS5003 particulate sensor (PM1.0, PM2.5, PM10) with EPA correction algorithm.
+# Plantower PMS5003 particulate sensor (PM1.0, PM2.5, PM10) with EPA correction algorithm
+# (not applied on top of a Palas batch preset).
 # Default 2-minute duty cycle extends rated sensor lifespan. Configurable scaling + intercept
 # calibration offsets. Depends on: pms5003_uart (UART bus from board package).
 ---
@@ -86,15 +87,42 @@ sensor:
       const double humidity = id(humidity_raw).state;
       const double scaling = id(pm_2_5_scaling_factor).state / 100.0;  // stored ×100 for UI display
       const double intercept = id(pm_2_5_intercept).state;
+      const bool batch = scaling != 1.0 || intercept != 0.0;
+      // No particle count yet (first minutes after boot): the correction cannot be done.
+      if (batch && isnan(pm_0_3um_raw)) {
+        return NAN;
+      }
       double pm_2_5_calibrated_low = scaling * pm_0_3um_raw + intercept;
       double pm_2_5_calibrated = 0;
-      if (pm_2_5_calibrated_low < 31 && (scaling != 1.0 || intercept != 0.0)) {
+      if (pm_2_5_calibrated_low < 31 && batch) {
         pm_2_5_calibrated = pm_2_5_calibrated_low;
       } else {
         pm_2_5_calibrated = pm_2_5_sensor;
       }
-      if (pm_2_5_calibrated < 0) {
-        pm_2_5_calibrated = 0;
+      // No particles: skip the EPA formula, whose offset would add up to 5.75 µg/m³
+      // (AirGradient's firmware does the same).
+      if (pm_2_5_calibrated <= 0) {
+        return 0.0;
+      }
+      // These presets use AirGradient's Palas factor, which already matches a reference
+      // instrument: the EPA formula on top would correct the result a second time. From 31 up
+      // this is raw PM2.5 without EPA, as in AirGradient's firmware.
+      // Only while the preset's own values are set: another factor or intercept gets EPA. The web
+      // UI shows three decimals, so the factor rounded to three decimals counts as well.
+      const auto preset = id(pm_2_5_batch_preset).current_option();
+      const float factor = id(pm_2_5_scaling_factor).state;
+      const auto uses = [&](const char *name, float own) {
+        const float shown = roundf(own * 1000.0f) / 1000.0f;
+        return preset == name && (fabsf(factor - own) < 0.00005f || fabsf(factor - shown) < 0.00005f);
+      };
+      const bool palas = uses("PMS5003_20250720", 0.4629f) ||
+                         uses("PMS5003_20251218", 1.6522f) ||
+                         uses("PMS5003_20260225", 0.4341f) ||
+                         uses("PMS5003_20260410", 0.5152f) ||
+                         uses("PMS5003_20260108", 1.4934f) ||
+                         uses("PMS5003_20260617", 0.508f);
+      if (palas && intercept == 0.0) {
+        return pm_2_5_calibrated;
       }
       // EPA Formula
       double result = 0.0;
@@ -124,7 +152,7 @@ sensor:
       sorting_group_id: grp_sensors
 number:
   - platform: template
-    # Stored as the calibration factor × 100 so the web UI shows all significant digits
+    # Stored as the calibration factor × 100 so the web UI shows three decimals of it
     # (ESPHome derives display decimals from `step` via %.5g, which collapses to 0 below
     # 1e-4 — see esphome/esphome#10637). The lambda divides by 100 on read.
     # Sentinel: 100 (factor 1.0, intercept 0.0) disables batch calibration — raw PM2.5 is
@@ -161,6 +189,9 @@ select:
   - platform: template
     # Batch correction factors (pm_0_3um → µg/m³ scaling, ×100 for storage) from the
     # AirGradient batch table: https://www.airgradient.com/documentation/kb/pm-batch-correction-factors
+    # A preset that uses a Palas factor must also be in the `palas` list of the PM2.5 lambda,
+    # with the same factor.
+    # ESPHome stores the position in this list, not the name: only add options at the end.
     name: "PMS5003 PM2.5 Batch Preset"
     id: pm_2_5_batch_preset
     options:
@@ -175,6 +206,8 @@ select:
       - "PMS5003_20251218"
       - "PMS5003_20260225"
       - "PMS5003_20260410"
+      - "PMS5003_20260108"
+      - "PMS5003_20260617"
     initial_option: "None (manual)"
     restore_value: true
     optimistic: true
@@ -195,5 +228,7 @@ select:
           else if (x == "PMS5003_20251218") s = 1.6522f;
           else if (x == "PMS5003_20260225") s = 0.4341f;
           else if (x == "PMS5003_20260410") s = 0.5152f;
+          else if (x == "PMS5003_20260108") s = 1.4934f;
+          else if (x == "PMS5003_20260617") s = 0.508f;
           id(pm_2_5_scaling_factor).make_call().set_value(s).perform();
           id(pm_2_5_intercept).make_call().set_value(0.0f).perform();
