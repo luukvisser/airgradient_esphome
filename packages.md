@@ -192,6 +192,14 @@ Same 30 s / 60 s readout cadence and calibration controls as `sensor_pms5003.yam
 Used on the AirGradient Open Air in place of `sensor_pms5003.yaml` +
 `sensor_sht40.yaml`.
 
+### `sensor_pm25_aqi.yaml`
+
+US EPA air quality index (2024 limits) from the corrected PM2.5, without PM10. Both
+PMS5003 packages include it, so you do not add it yourself. It follows the EPA rule:
+PM2.5 is truncated to one decimal, the index is a whole number, and above 500 (325.4
+µg/m³) it goes on. The rule is meant for a 24-hour average; this index uses the current
+PM2.5. It updates together with PM2.5, and is unknown while PM2.5 is.
+
 ### `sensor_s8.yaml`
 
 SenseAir S8 NDIR CO2 sensor.

@@ -42,7 +42,7 @@ EDIT
 }
 
 pms=packages/sensor_pms5003.yaml pmst=packages/sensor_pms5003t.yaml sht=packages/sensor_sht40.yaml
-host=tests/host
+aqi=packages/sensor_pm25_aqi.yaml host=tests/host
 
 expect "the real packages pass" 0 " 0 failed" "${run}" 1 2000
 expect "rounds that are not a number" 2 "usage:" "${run}" 1 abc
@@ -72,6 +72,14 @@ mistake "a filter after a tested lambda" 2 "humidity has a filter that is not te
   "${sht}" '0.0f, 100.0f);' $'0.0f, 100.0f);\n      - offset: 5'
 mistake "a filter on the particle count" 2 "pm_0_3um has a filter that is not tested" \
   "${pms}" $'    update_interval: $pm_update_interval\n' $'        - multiply: 2\n    update_interval: $pm_update_interval\n'
+mistake "a filter on the AQI" 2 "pm_2_5_aqi has a filter that is not tested" \
+  "${aqi}" $'    update_interval: never\n' $'    update_interval: never\n    filters:\n      - multiply: 2\n'
+for sensor in "${pms}" "${pmst}"; do
+  mistake "an AQI that ${sensor} does not update" 2 "pm_2_5 does not update the AQI" \
+    "${sensor}" $'    on_value:\n      - component.update: pm_2_5_aqi\n' ''
+done
+mistake "an AQI that is not rounded" 1 "FAIL  AQI: a whole number" \
+  "${aqi}" 'return round((100.0' 'return ((100.0'
 mistake "a filter on the raw temperature" 2 "temp_raw has a filter that is not tested" \
   "${pmst}" $'      id: temp_raw\n' $'      id: temp_raw\n      filters:\n        - offset: 2\n'
 mistake "a default that switches batch correction on" 1 "FAIL  PM2.5: default settings" \

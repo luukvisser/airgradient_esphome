@@ -141,17 +141,8 @@ sensor:
       }
       // EPA formula can go negative at high humidity + low PM; clamp to physical floor.
       return result < 0.0 ? 0.0 : result;
-  - platform: aqi
-    # https://esphome.io/components/sensor/aqi/
-    name: "PM2.5 AQI"
-    id: pm_2_5_aqi
-    pm_2_5: pm_2_5
-    pm_10_0: pm_10_0
-    calculation_type: AQI
-    icon: "mdi:air-filter"
-    accuracy_decimals: 0
-    web_server:
-      sorting_group_id: grp_sensors
+    on_value:
+      - component.update: pm_2_5_aqi
 number:
   - platform: template
     # Stored as the calibration factor × 100 so the web UI shows three decimals of it
@@ -234,3 +225,5 @@ select:
           else if (x == "PMS5003_20260617") s = 0.508f;
           id(pm_2_5_scaling_factor).make_call().set_value(s).perform();
           id(pm_2_5_intercept).make_call().set_value(0.0f).perform();
+packages:
+  pm_2_5_aqi: !include sensor_pm25_aqi.yaml

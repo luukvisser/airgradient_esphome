@@ -286,10 +286,10 @@ static void pm_round() {
   CHECK("PM2.5: missing raw value stays missing", isnan(get(pms_pm25())) && isnan(get(pmst_pm25())), "h=%g", h);
 
   const float c = pm_2_5.state = rndf(0, 600);
-  const float q = get(pmst_aqi());
+  const float q = get(pm_aqi());
   pm_2_5.state = c + 0.05f;
-  CHECK("AQI: 0 to 500", q >= 0 && q <= 500, "pm=%g aqi=%g", c, q);
-  CHECK("AQI: rises with PM2.5", get(pmst_aqi()) >= q, "pm=%g aqi=%g", c, q);
+  CHECK("AQI: a whole number, not below 0", q >= 0 && q == std::floor(q), "pm=%g aqi=%g", c, q);
+  CHECK("AQI: rises with PM2.5", get(pm_aqi()) >= q, "pm=%g aqi=%g", c, q);
 }
 
 static void preset_checks(const Pm &p) {
@@ -349,28 +349,30 @@ static void pm_fixed() {
   static const float AQI[][2] = {{0, 0}, {9, 50}, {9.1f, 51}, {35.4f, 100}, {35.5f, 101}, {55.4f, 150}, {55.5f, 151}, {125.4f, 200}, {125.5f, 201}, {225.4f, 300}, {225.5f, 301}, {325.4f, 500}};
   for (auto &p : AQI) {
     pm_2_5.state = p[0];
-    const float q = get(pmst_aqi());
-    CHECK("AQI: exact EPA 2024 breakpoints", std::fabs(q - p[1]) < 0.05f, "pm=%g aqi=%g want=%g", p[0], q, p[1]);
+    const float q = get(pm_aqi());
+    CHECK("AQI: exact EPA 2024 breakpoints", q == p[1], "pm=%g aqi=%g want=%g", p[0], q, p[1]);
   }
   for (size_t i = 0; i < 12; i += 2)
     for (float part = 0.01f; part < 0.995f; part += 0.01f) {
       const float pm = pm_2_5.state = AQI[i][0] + part * (AQI[i + 1][0] - AQI[i][0]);
       const double used = std::floor((double) pm * 10 + 0.001) / 10;  // EPA uses one decimal
-      const double want = AQI[i][1] + (used - AQI[i][0]) / (AQI[i + 1][0] - AQI[i][0]) * (AQI[i + 1][1] - AQI[i][1]), q = get(pmst_aqi());
-      CHECK("AQI: straight line inside each EPA band", std::fabs(q - want) < 0.05f, "pm=%g aqi=%g want=%g", pm, q, want);
+      const double want = AQI[i][1] + (used - AQI[i][0]) / (AQI[i + 1][0] - AQI[i][0]) * (AQI[i + 1][1] - AQI[i][1]), q = get(pm_aqi());
+      CHECK("AQI: straight line inside each EPA band", std::fabs(q - want) < 0.501, "pm=%g aqi=%g want=%g", pm, q, want);
     }
   for (size_t i = 1; i < 11; i += 2)
     for (float more : {0.01f, 0.05f, 0.09f}) {
       pm_2_5.state = AQI[i][0] + more;
-      const float q = get(pmst_aqi());
-      CHECK("AQI: a value between two bands belongs to the lower one", std::fabs(q - AQI[i][1]) < 0.05f, "pm=%g aqi=%g want=%g", pm_2_5.state, q, AQI[i][1]);
+      const float q = get(pm_aqi());
+      CHECK("AQI: a value between two bands belongs to the lower one", q == AQI[i][1], "pm=%g aqi=%g want=%g", pm_2_5.state, q, AQI[i][1]);
     }
-  for (float pm : {325.5f, 500.0f, 1000.0f}) {
-    pm_2_5.state = pm;
-    CHECK("AQI: 500 above the last band", get(pmst_aqi()) == 500, "pm=%g aqi=%g", pm, get(pmst_aqi()));
+  // Worked out by hand: 301 + 199 / 99.9 * (PM2.5 - 225.5).
+  static const float ABOVE[][2] = {{330, 509}, {500, 848}, {1000, 1844}};
+  for (auto &p : ABOVE) {
+    pm_2_5.state = p[0];
+    CHECK("AQI: goes on above 500", get(pm_aqi()) == p[1], "pm=%g aqi=%g want=%g", p[0], get(pm_aqi()), p[1]);
   }
   pm_2_5.state = 325.1f;
-  CHECK("AQI: the last band runs to 325.4", std::fabs(get(pmst_aqi()) - 499.40f) < 0.05f, "aqi=%g", get(pmst_aqi()));
+  CHECK("AQI: the last band runs to 325.4", get(pm_aqi()) == 499, "aqi=%g", get(pm_aqi()));
   for (const Pm &p : PM) {
     // A new device: no batch correction, so raw 20 at 50 % humidity with the EPA formula.
     pm_2_5_batch_preset.option = p.initial;
@@ -407,7 +409,7 @@ static void pm_fixed() {
   CHECK("PM2.5: exactly 31 uses the raw value", std::fabs(get(pms_pm25()) - 80.04f) < 0.01f && std::fabs(get(pmst_pm25()) - 80.04f) < 0.01f, "got=%g", get(pms_pm25()));
   pm_2_5_intercept.state = 0;
   pm_2_5.state = NAN;
-  CHECK("AQI: missing PM2.5 gives a missing AQI", isnan(get(pmst_aqi())), "-");
+  CHECK("AQI: missing PM2.5 gives a missing AQI", isnan(get(pm_aqi())), "-");
 }
 
 // ---- Temperature and humidity ---------------------------------------------
