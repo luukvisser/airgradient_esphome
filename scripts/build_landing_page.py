@@ -70,7 +70,7 @@ TEMPLATE = """<!doctype html>
     <h1>{title}</h1>
     <p class="subtitle">
       Firmware built with <a href="https://esphome.io/">ESPHome</a>. Connect a
-      device over USB in Chrome or Edge on desktop and click Install. Already
+      device over USB in Chrome or Edge on desktop and click Connect. Already
       flashed? Devices check their manifest every 24 hours by default and
       offer new versions through the <em>Firmware Update</em> entity in Home
       Assistant, where you choose when to install.
