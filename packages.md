@@ -159,7 +159,7 @@ Plantower PMS5003 particulate sensor (PM2.5, PM10, PM1.0, PM0.3 count).
 
 The sensor is polled every 30 s (fan runs continuously) and PM readings are averaged and
 published every 60 s via `throttle_average` filters. Stopping the fan between readings
-causes unstable spin-up readings, so a sub-2-minute duty cycle is not used.
+causes unstable spin-up readings.
 
 An EPA correction algorithm is applied, except with a Batch Preset that uses
 AirGradient's Palas factor: below 31 µg/m³ that factor already matches a reference

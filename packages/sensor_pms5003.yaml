@@ -1,6 +1,6 @@
 # Plantower PMS5003 particulate sensor (PM1.0, PM2.5, PM10) with EPA correction algorithm
 # (not applied on top of a Palas batch preset).
-# Default 2-minute duty cycle extends rated sensor lifespan. Configurable scaling + intercept
+# Read every 30 s with the fan on all the time. Configurable scaling + intercept
 # calibration offsets. Depends on: pms5003_uart (UART bus from board package).
 ---
 substitutions:
@@ -13,7 +13,7 @@ sensor:
   - platform: pmsx003
     # AirGradient native firmware reads every 2s (continuous active mode, fan never stops).
     # Readout stays at 30s ($pm_update_interval) to keep the fan spinning continuously vs the
-    # 1s default; 2min+ stops the fan between polls, requiring ~30s spin-up and causing
+    # 1s default; above 30s the fan stops between polls, requiring ~30s spin-up and causing
     # unstable/missed readings. Publishing is decoupled to 60s ($pm_publish_interval) via
     # throttle_average filters on each PM output to reduce HA state churn.
     # PMS5003 https://esphome.io/components/sensor/pmsx003.html

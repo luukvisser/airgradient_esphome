@@ -8,7 +8,7 @@
 #   PM2.5      — All 11 LEDs: PM2.5
 #   VOC        — All 11 LEDs: VOC index
 #   CO2 Bar    — Bar fills right→left: 1 LED below 600 ppm, 2 LEDs at 600 ppm, all 11 at ≥1500 ppm
-#   PM2.5 Bar  — Bar fills right→left: right LED on at <5 µg/m³, all on at ~150 µg/m³
+#   PM2.5 Bar  — Bar fills right→left: 1 LED below 2.5 µg/m³, 2 LEDs at 2.5 µg/m³, all 11 at ≥25 µg/m³
 #   Test       — All LEDs on at full brightness (for testing)
 #   Off        — All LEDs off
 ---
@@ -1231,9 +1231,9 @@ script:
                       green: 0%
                       blue: 0%
       # ── PM2.5 Bar ────────────────────────────────────────────────────────
-      # Bar fills right-to-left: 1 LED on below 1 µg/m³, all 11 at ≥ 25 µg/m³.
+      # Bar fills right-to-left: 1 LED on below 2.5 µg/m³, all 11 at ≥ 25 µg/m³.
       # Step size: 2.5 µg/m³ per full LED. Half-power preview LED lights at
-      # the midpoint of each band (every 1.25 µg/m³) — matching the CO2 Bar.
+      # the midpoint of each band (1.25, 3.75, … µg/m³) — matching the CO2 Bar.
       # All lit LEDs share the same PM2.5 color.
       - if:
           condition:
