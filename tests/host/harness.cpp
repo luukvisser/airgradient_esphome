@@ -486,9 +486,15 @@ static void go_fixed() {
   for (auto &p : PM)
     for (auto &c : CO2) {
       float want = std::min(p[1], c[1]);
-      if (want <= 7) want = std::max(0.0f, want - 1);
+      if (p[1] == c[1] && want <= 7) want = std::max(0.0f, want - 1);
       CHECK("GO IAQS: documented anchors", score(p[0], c[0]) == want, "pm=%g co2=%g got=%g want=%g", p[0], c[0], score(p[0], c[0]), want);
     }
+  // Between the anchors: the nearest whole score on a straight line.
+  static const float PM_MID[][2] = {{2, 10}, {3, 9}, {10.5f, 8}, {10.6f, 7}, {13, 7}, {14, 6}, {25.5f, 4}, {25.6f, 3}, {38, 3}, {39, 2}}, CO2_MID[][2] = {{499, 10}, {501, 9}, {800.5f, 8}, {800.6f, 7}, {900, 7}, {901, 6}, {1400.5f, 4}, {1400.6f, 3}, {2000, 3}, {2001, 2}};
+  for (auto &p : PM_MID)
+    CHECK("GO IAQS: between the anchors", score(p[0], 400) == p[1], "pm=%g got=%g want=%g", p[0], score(p[0], 400), p[1]);
+  for (auto &c : CO2_MID)
+    CHECK("GO IAQS: between the anchors", score(0, c[0]) == c[1], "co2=%g got=%g want=%g", c[0], score(0, c[0]), c[1]);
   CHECK("GO IAQS: unknown input gives unknown", isnan(score(NAN, 500)) && isnan(score(5, NAN)), "-");
 }
 static void go_round() {
@@ -548,7 +554,7 @@ static void api_round() {
 }
 
 // Update this when you add or remove a check: a check that no longer runs must be noticed.
-static const size_t CHECKS = 70;
+static const size_t CHECKS = 71;
 
 int main(int argc, char **argv) {
   const unsigned long seed = argc > 1 ? strtoul(argv[1], nullptr, 10) : 1;

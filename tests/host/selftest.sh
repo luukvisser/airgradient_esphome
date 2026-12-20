@@ -100,6 +100,10 @@ mistake "a batch preset on a new device" 1 "FAIL  PM2.5: no batch preset" \
   "${pmst}" 'initial_option: "None (manual)"' 'initial_option: "PMS5003T_20241222"'
 mistake "a filter on the raw temperature of the SHT40" 2 "temp_raw has a filter that is not tested" \
   "${sht}" $'      id: temp_raw\n' $'      id: temp_raw\n      filters:\n        - offset: 2\n'
+mistake "a GO IAQS deduction when the scores differ" 1 "FAIL  GO IAQS: documented anchors" \
+  packages/sensor_go_iaqs.yaml 'pm25_score == co2_score && ' ''
+mistake "a GO IAQS score that jumps at an anchor" 1 "FAIL  GO IAQS: between the anchors" \
+  packages/sensor_go_iaqs.yaml '(int)round(8.0f - (pm25 - 10.0f))' '7'
 while read -r setting low high value wrong; do
   for sensor in "${sht}|SHT40: defaults change nothing" "${pmst}|PMS5003T: AirGradient's"; do
     limits=$'    id: '"${setting}"$'\n    min_value: '"${low}"$'\n    max_value: '"${high}"$'\n    step: 0.01\n    initial_value: '
