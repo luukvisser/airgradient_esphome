@@ -32,6 +32,34 @@ Three of the ten [display pages](docs/display.md) and three of the eleven
 [LED modes](docs/led.md) of the AirGradient ONE, drawn by the firmware's own code with
 example readings. The LEDs are shown at full brightness; the default is 35 %.
 
+## How I use them at home
+
+Six monitors at home: five ONEs indoors (living room, bedrooms, attic) and one Open Air
+in the garden. Home Assistant reads them locally; nothing leaves the house unless I
+switch a cloud upload on.
+
+Most earn their place in automations, not on a dashboard:
+
+- **CO₂ warnings.** CO₂ in a kids' bedroom above 1000 ppm for five minutes pushes our
+  phones: the ventilation is on, but not coping.
+- **A notice light.** The living-room monitor's left LED lights up when the washing
+  machine is done; off when the next load starts, on "seen", or after two hours.
+- **Screens that follow the house.** Display and LEDs follow the house state: on by day,
+  dimmed in the evening, off at night or when away — except the living room in the
+  evening, so a dark window does not show that nobody is home.
+- **Ventilation.** Follows the monitors: up with CO₂ and temperature, and closed when
+  the outdoor Open Air measures smog (wildfire, barbecue), so polluted air stays
+  outside.
+- **Pressure compensation.** Measured air pressure is pushed to each CO₂ sensor every
+  few minutes; without it, the sensor assumes a fixed pressure.
+- **Moisture, compared fairly.** Temperature and humidity become a mixing ratio (grams
+  of water per kg of dry air), so rooms and garden compare directly; ventilation only
+  brings in outside air when it is drier.
+
+Two footnotes on the hardware. Two ONEs had a broken right-most LED; AirGradient
+replaced both quickly and without fuss — a shout-out to their service and products. One
+of their own updates broke the Wi-Fi connection.
+
 ## What is different
 
 There are three common choices of firmware for these monitors:
