@@ -8,7 +8,7 @@ it from your browser and change the settings live, without rebuilding.**
 [![Build firmware](https://github.com/luukvisser/airgradient_esphome/actions/workflows/build-firmware.yml/badge.svg)](https://github.com/luukvisser/airgradient_esphome/actions/workflows/build-firmware.yml)
 [![AirGradient ONE release](https://img.shields.io/github/v/release/luukvisser/airgradient_esphome?filter=airgradient-one%2F*&label=airgradient-one)](https://github.com/luukvisser/airgradient_esphome/releases?q=airgradient-one)
 [![AirGradient Open Air release](https://img.shields.io/github/v/release/luukvisser/airgradient_esphome?filter=airgradient-open-air%2F*&label=airgradient-open-air)](https://github.com/luukvisser/airgradient_esphome/releases?q=airgradient-open-air)
-[![Made for ESPHome](https://img.shields.io/badge/Made_for-ESPHome-blue?logo=esphome)](https://esphome.io/guides/made_for_esphome/)
+[![Built with ESPHome](https://img.shields.io/badge/Built_with-ESPHome-blue?logo=esphome)](https://esphome.io)
 [![License: GPL-3.0-only](https://img.shields.io/badge/License-GPL--3.0--only-green.svg)](LICENSE.txt)
 
 **[Install from your browser](https://luukvisser.github.io/airgradient_esphome/)** ·
