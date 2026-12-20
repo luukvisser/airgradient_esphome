@@ -155,6 +155,29 @@ install.
 | Compare the three firmwares in detail          | [Full comparison](docs/comparison.md)       |
 | Change the code or add a monitor               | [Contributing](CONTRIBUTING.md)             |
 
+## FAQ
+
+**Does the AirGradient app still work?** Yes, for readings: switch on **Upload to
+AirGradient Dashboard** (the monitor's serial must be registered in your AirGradient
+account) and the app shows them. Settings cannot be edited from the app — they live in
+Home Assistant or on the monitor's web page.
+
+**Can I go back to AirGradient's own firmware?** Yes. Flash it over USB following
+AirGradient's own instructions and let the installer erase the device. Settings do not
+carry over between firmwares; reinstalling _this_ firmware can keep them (skip the
+erase) — see [Installing firmware](docs/firmware.md).
+
+**Does it need internet or the AirGradient cloud?** No. Home Assistant reaches the
+monitor locally, cloud upload has its own switch, and **Update Check Interval** can be
+set to Off.
+
+**Do updates keep my settings?** Yes. Settings are stored on the monitor and restored
+after a restart or update; only a fresh, erased install starts from the defaults.
+
+**Which monitors are supported?** The ONE (I-9PSL) and the Open Air (O-1PST). For an
+Open Air Max or DIY boards, another firmware fits better — see
+[What is different](#what-is-different).
+
 ## Build it yourself
 
 You do not need this for normal use. With ESPHome 2026.10.0 or newer:
