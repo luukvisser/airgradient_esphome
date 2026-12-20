@@ -19,15 +19,17 @@ Flash directly from the browser — no ESPHome or Python installation required:
 
 **<https://luukvisser.github.io/airgradient_esphome/>**
 
-Open the link in Chrome or Edge, plug in your device via USB, and click **Install**. The
-page lists both devices; each has its own install button and update manifest:
+The first install needs a USB-C data cable: AirGradient's own firmware cannot be
+replaced over Wi-Fi. Later updates do go over Wi-Fi. Open the link in Chrome or Edge,
+hold the BOOT button while you plug in the cable, and click **Connect**. The page lists
+both devices; each has its own install button and update manifest:
 
 | Device               | Update manifest                                                                       |
 | -------------------- | ------------------------------------------------------------------------------------- |
 | AirGradient ONE      | <https://luukvisser.github.io/airgradient_esphome/airgradient-one/manifest.json>      |
 | AirGradient Open Air | <https://luukvisser.github.io/airgradient_esphome/airgradient-open-air/manifest.json> |
 
-See [docs/firmware.md](docs/firmware.md) for full instructions and OTA update details.
+See [docs/firmware.md](docs/firmware.md) for all steps and OTA update details.
 
 ---
 
