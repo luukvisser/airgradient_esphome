@@ -3,7 +3,7 @@
 This repository uses ESPHome's
 [packages](https://esphome.io/guides/configuration-types.html#packages) feature. Each
 file under `packages/` is a self-contained unit of configuration. The device YAML
-(`airgradient-one.yaml`) composes them via `!include`.
+(`airgradient-one.yaml` or `airgradient-open-air.yaml`) composes them via `!include`.
 
 Most packages expose **substitutions** so you can override defaults in your device YAML
 without editing the package itself.
@@ -264,7 +264,7 @@ Reports CO2 concentration. Exposes controls for:
 ### `sensor_sgp41.yaml`
 
 Sensirion SGP41 MOX sensor. Reports VOC index (0–500) and NOx index (0–500) using
-Sensirion's on-chip algorithm with temperature/humidity compensation from the SHT40.
+Sensirion's gas index algorithm with temperature/humidity compensation from the SHT40.
 
 The algorithm learning-time offsets are exposed as selects (separate VOC and NOx
 controls), configured in **days**: 0.5, 1, 7, 14, or 30 (default 1). Internally each
@@ -338,15 +338,14 @@ UI:
 | Combo                       | Temp, humidity, PM2.5, CO2, VOC, NOx, AQI                                                        |
 | Large Numbers               | CO2, humidity, PM2.5, temp in the largest font (no units)                                        |
 | Off                         | Display off                                                                                      |
-| _(Boot — startup only)_     | Device name, MAC address, firmware version; auto-dismissed after 10 s                            |
+| _(Boot — startup only)_     | Model, MAC address, firmware and ESPHome version; auto-dismissed after 10 s                      |
 
 ★ default on first boot
 
 Additional controls:
 
-- **Display Contrast %** slider (0–100) — dims the OLED backlight.
-- **Temperature unit** — toggle between °C and °F (also controllable via the config
-  button).
+- **Display Contrast %** slider (0–100) — dims the OLED.
+- **Display Temperature Unit** select — °C or °F.
 
 The **AirGradient Default (Clock)** option renders the same page as **AirGradient
 Default** with two cells swapped, driven by the `clock_option`, `clock_format`,
@@ -354,7 +353,7 @@ Default** with two cells swapped, driven by the `clock_option`, `clock_format`,
 time source — see [`time_homeassistant.yaml`](#time_homeassistantyaml) — and shows
 `--:--` until the first sync.
 
-Uses six bitmap fonts (Open Sans regular + bold, sizes 10–34 pt).
+Uses eight bitmap fonts (Open Sans regular + bold, sizes 10–34 pt).
 
 ---
 
@@ -367,7 +366,7 @@ Base package for the WS2812 RGB LED strip (11 LEDs, GPIO10). Must be included be
 
 Exposes:
 
-- **LED Brightness %** slider (0–100) with gamma 2.0 perceptual correction.
+- **LED Brightness %** slider (0–100) with ESPHome's default gamma correction (2.8).
 - **LED Fade %** slider (0–100) — dims the outer LEDs of each segment relative to the
   centre, softening the bar edges.
 
@@ -380,7 +379,7 @@ options (default: **CO2 Bar**):
 | -------------------- | -------------------------------------------------------------------------- |
 | **5CO2+5PM2.5+1VOC** | LEDs 0–4: CO₂ · LEDs 5–9: PM2.5 · LED 10: VOC                              |
 | **5CO2+5PM2.5**      | LEDs 0–4: CO₂ · LEDs 5–9: PM2.5 · LED 10: off                              |
-| **5CO2+3PM25+1VOC**  | LEDs 0–4: CO₂ · LEDs 5–7: PM2.5 · LED 9: VOC                               |
+| **5CO2+3PM25+1VOC**  | LEDs 0–4: CO₂ · LEDs 5–7: PM2.5 · LED 9: VOC · LEDs 8 and 10: off          |
 | **CO2**              | All 11 LEDs: CO₂                                                           |
 | **PM2.5**            | All 11 LEDs: PM2.5                                                         |
 | **VOC**              | All 11 LEDs: VOC index                                                     |
@@ -438,6 +437,12 @@ Uploads sensor readings to the
 [AirGradient Dashboard](https://app.airgradient.com/dashboard) every 1 minute via HTTPS.
 A boot POST is sent on startup.
 
+Includes an **Upload to AirGradient Dashboard** toggle switch so data upload can be
+disabled without reflashing.
+
+Requires the device's MAC-based serial number to be registered in the AirGradient
+account.
+
 ### `time_homeassistant.yaml`
 
 Time source (`id: ha_time`) for the on-screen clock, using the native ESPHome API. Once
@@ -445,9 +450,3 @@ the device is adopted into Home Assistant it receives both the current time and 
 configured timezone automatically, so there is no device-side timezone setting. Only
 needed by devices that use the **AirGradient Default (Clock)** display page — included
 by `airgradient-one.yaml`, not by the display-less Open Air.
-
-Includes an **Upload to AirGradient Dashboard** toggle switch so data upload can be
-disabled without reflashing.
-
-Requires the device's MAC-based serial number to be registered in the AirGradient
-account.

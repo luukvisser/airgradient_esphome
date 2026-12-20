@@ -3,12 +3,13 @@
 # Modes:
 #   5CO2+5PM2.5+1VOC — Left 5 LEDs: CO2 | Middle 5 LEDs: PM2.5 | Right 1 LED: TVOC
 #   5CO2+5PM2.5      — Left 5 LEDs: CO2 | Middle 5 LEDs: PM2.5 | LED 10 off
-#   5CO2+3PM25+1VOC  — LEDs 1-5: CO2 | LEDs 6-8: PM2.5 | LED 10: VOC
+#   5CO2+3PM25+1VOC  — LEDs 0-4: CO2 | LEDs 5-7: PM2.5 | LED 9: VOC | LEDs 8 and 10 off
 #   CO2        — All 11 LEDs: CO2
 #   PM2.5      — All 11 LEDs: PM2.5
 #   VOC        — All 11 LEDs: VOC index
 #   CO2 Bar    — Bar fills right→left: 1 LED below 600 ppm, 2 LEDs at 600 ppm, all 11 at ≥1500 ppm
 #   PM2.5 Bar  — Bar fills right→left: 1 LED below 2.5 µg/m³, 2 LEDs at 2.5 µg/m³, all 11 at ≥25 µg/m³
+#   GO IAQS    — Bar fills right→left as the GO IAQS score gets worse; LED 10 off
 #   Test       — All LEDs on at full brightness (for testing)
 #   Off        — All LEDs off
 ---
@@ -508,7 +509,7 @@ script:
                       blue: 0%
       # ── GO IAQS (LEDs 0-9 fill bar right→left, LED 10 always off) ──────
       # Score 10 = 0 LEDs lit (clean air); score 0 = 10 LEDs lit (unhealthy).
-      # Fill range: [score_int .. 9].  Colors: Good=blue, Moderate=amber, Unhealthy=red.
+      # Fill range: [score_int .. 9].  Colors: Good=green, Moderate=orange, Unhealthy=red.
       - if:
           condition:
             lambda: 'return id(led_mode).current_option() == "GO IAQS";'
@@ -545,7 +546,7 @@ script:
                         return 0.0f;                   // red
                       blue: !lambda |-
                         return 0.0f;
-      # ── 5CO2+5PM2.5+1VOC (default) ───────────────────────────────────────
+      # ── 5CO2+5PM2.5+1VOC ─────────────────────────────────────────────────
       # LEDs 0-4: CO2 | LEDs 5-9: PM2.5 | LED 10: VOC
       - if:
           condition:
