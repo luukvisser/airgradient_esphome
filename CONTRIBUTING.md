@@ -43,13 +43,16 @@ environment, conventions, and the process for common contribution types.
 │   ├── display.md                  # Display pages reference
 │   ├── firmware.md                 # Installing, securing, OTA + published URLs
 │   ├── pm25.md                     # PM2.5 correction and batch presets
+│   ├── home-assistant.md           # how the ONE looks in Home Assistant
 │   ├── comparison.md               # comparison with the other two firmwares
 │   └── images/
 │       ├── display/                # display pages, drawn by render_previews
+│       ├── home-assistant/         # pictures taken by ha_screenshots
 │       └── led/                    # LED modes, drawn by render_previews
 ├── scripts/
 │   ├── build_manifest.py           # writes per-device manifest.json
 │   ├── render_previews/            # draws the display and LED images in docs/images
+│   ├── ha_screenshots/             # takes the pictures in docs/images/home-assistant
 │   ├── check_ca_bundle.sh          # checks that both hosts chain to the bundle
 │   └── build_landing_page.py       # rebuilds the Pages index listing every device
 ├── tests/host/                     # runs the sensor lambdas on a computer, see its README
@@ -307,5 +310,7 @@ in place when you change or add a device:
       not)
 - [ ] If a display page or LED mode changed: images redrawn with
       `scripts/render_previews/run.sh` (needs Docker)
+- [ ] If an entity of the ONE changed: pictures retaken with
+      `scripts/ha_screenshots/run.sh` (needs Docker)
 - [ ] Commit messages follow the conventional format
 - [ ] No secrets, API keys, or hardcoded IP addresses in any tracked file

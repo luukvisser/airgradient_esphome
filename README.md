@@ -77,6 +77,14 @@ The [full comparison](docs/comparison.md) goes through every setting and sensor.
 - **Encrypted connection:** Home Assistant sets a separate key for each monitor, and
   cloud uploads and update checks only accept verified servers.
 
+### Settings in Home Assistant
+
+| LED mode                                                                             | Display page                                                                              | Color for your notifications                                                             |
+| ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| ![The LED Mode menu with eleven modes](docs/images/home-assistant/menu-led-mode.png) | ![The Display Page menu with ten pages](docs/images/home-assistant/menu-display-page.png) | ![Color wheel for the Left LED Notification Color](docs/images/home-assistant/color.png) |
+
+A simulated AirGradient ONE. [All sensors and settings](docs/home-assistant.md)
+
 ## Supported monitors
 
 | Monitor                  | Model  | Measures                                               | Display and LED bar |
@@ -103,15 +111,16 @@ install.
 
 ## Documentation
 
-| I want to…                                     | Read                                    |
-| ---------------------------------------------- | --------------------------------------- |
-| Install, update or secure a monitor            | [Installing firmware](docs/firmware.md) |
-| Choose an LED mode or use the notification LED | [LED bar](docs/led.md)                  |
-| Choose a display page                          | [Display](docs/display.md)              |
-| Pick the right PM2.5 correction                | [PM2.5 correction](docs/pm25.md)        |
-| Calibrate CO₂, or look up a setting            | [Package reference](packages.md)        |
-| Compare the three firmwares in detail          | [Full comparison](docs/comparison.md)   |
-| Change the code or add a monitor               | [Contributing](CONTRIBUTING.md)         |
+| I want to…                                     | Read                                        |
+| ---------------------------------------------- | ------------------------------------------- |
+| Install, update or secure a monitor            | [Installing firmware](docs/firmware.md)     |
+| See all sensors and settings                   | [In Home Assistant](docs/home-assistant.md) |
+| Choose an LED mode or use the notification LED | [LED bar](docs/led.md)                      |
+| Choose a display page                          | [Display](docs/display.md)                  |
+| Pick the right PM2.5 correction                | [PM2.5 correction](docs/pm25.md)            |
+| Calibrate CO₂, or look up a setting            | [Package reference](packages.md)            |
+| Compare the three firmwares in detail          | [Full comparison](docs/comparison.md)       |
+| Change the code or add a monitor               | [Contributing](CONTRIBUTING.md)             |
 
 ## Build it yourself
 
