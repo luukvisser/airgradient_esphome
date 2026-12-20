@@ -17,6 +17,12 @@ their settings, and some of its other settings have a different name.
 
 ## Settings
 
+All settings, with no menu open:
+
+<img src="images/home-assistant/configuration.png" alt="The Configuration list with all settings of the AirGradient ONE" width="440">
+
+The two menus with the most choices:
+
 <img src="images/home-assistant/menu-led-mode.png" alt="The LED Mode menu with its eleven modes" width="400">
 <img src="images/home-assistant/menu-display-page.png" alt="The Display Page menu with its ten pages" width="400">
 
@@ -26,13 +32,6 @@ The left LED can show your own notifications in
 [any color](led.md#left-led-notification-override):
 
 <img src="images/home-assistant/color.png" alt="Color wheel for the Left LED Notification Color" width="400">
-
-<details>
-<summary>Picture of all settings</summary>
-
-<img src="images/home-assistant/configuration.png" alt="The Configuration list with all settings of the AirGradient ONE" width="440">
-
-</details>
 
 The [package reference](../packages.md) explains each setting, and
 [PM2.5 correction](pm25.md) helps you choose the **PMS5003 PM2.5 Batch Preset**.
