@@ -4,6 +4,8 @@
 it from your browser and change the settings live, without rebuilding.**
 
 [![Validate configs](https://github.com/luukvisser/airgradient_esphome/actions/workflows/validate.yml/badge.svg)](https://github.com/luukvisser/airgradient_esphome/actions/workflows/validate.yml)
+[![Host tests](https://github.com/luukvisser/airgradient_esphome/actions/workflows/host-tests.yml/badge.svg)](https://github.com/luukvisser/airgradient_esphome/actions/workflows/host-tests.yml)
+[![Build firmware](https://github.com/luukvisser/airgradient_esphome/actions/workflows/build-firmware.yml/badge.svg)](https://github.com/luukvisser/airgradient_esphome/actions/workflows/build-firmware.yml)
 [![AirGradient ONE release](https://img.shields.io/github/v/release/luukvisser/airgradient_esphome?filter=airgradient-one%2F*&label=airgradient-one)](https://github.com/luukvisser/airgradient_esphome/releases?q=airgradient-one)
 [![AirGradient Open Air release](https://img.shields.io/github/v/release/luukvisser/airgradient_esphome?filter=airgradient-open-air%2F*&label=airgradient-open-air)](https://github.com/luukvisser/airgradient_esphome/releases?q=airgradient-open-air)
 [![Made for ESPHome](https://img.shields.io/badge/Made_for-ESPHome-blue?logo=esphome)](https://esphome.io/guides/made_for_esphome/)

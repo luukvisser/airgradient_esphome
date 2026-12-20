@@ -9,7 +9,7 @@ it is clear what is compared:
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
 | **AirGradient (stock)** | [Open-Air-Foundation/firmware-one-openair](https://github.com/Open-Air-Foundation/firmware-one-openair) (formerly airgradienthq/arduino) | `3.7.0` source (commit d89e4c8)                         |
 | **MallocArray**         | [MallocArray/airgradient_esphome](https://github.com/MallocArray/airgradient_esphome)                                                    | `5.3.8`                                                 |
-| **This repo**           | [luukvisser/airgradient_esphome](https://github.com/luukvisser/airgradient_esphome)                                                      | `airgradient-one/v2.1.0`, `airgradient-open-air/v2.1.0` |
+| **This repo**           | [luukvisser/airgradient_esphome](https://github.com/luukvisser/airgradient_esphome)                                                      | `airgradient-one/v2.1.1`, `airgradient-open-air/v2.1.1` |
 
 **Legend for how a setting is changed:**
 
