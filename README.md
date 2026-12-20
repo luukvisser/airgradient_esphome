@@ -111,9 +111,9 @@ The [full comparison](docs/comparison.md) goes through every setting and sensor.
 
 ### Settings in Home Assistant
 
-| LED mode                                                                             | Display page                                                                              | Color for your notifications                                                             |
-| ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| ![The LED Mode menu with eleven modes](docs/images/home-assistant/menu-led-mode.png) | ![The Display Page menu with ten pages](docs/images/home-assistant/menu-display-page.png) | ![Color wheel for the Left LED Notification Color](docs/images/home-assistant/color.png) |
+| Sensors                                                                                         | All settings                                                                                                     | Diagnostic                                                                                                          |
+| ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| ![List of 12 sensors, from Carbon Dioxide to VOC index](docs/images/home-assistant/sensors.png) | ![The Configuration list with all settings of the AirGradient ONE](docs/images/home-assistant/configuration.png) | ![The Diagnostic list, with the firmware update and the restart buttons](docs/images/home-assistant/diagnostic.png) |
 
 A simulated AirGradient ONE. [All sensors and settings](docs/home-assistant.md)
 
