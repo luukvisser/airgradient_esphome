@@ -1,0 +1,34 @@
+---
+name: Host tests
+# Runs the sensor lambdas on the runner, without a device. See tests/host/README.md.
+on:
+  pull_request:
+    paths:
+      - packages/**
+      - tests/host/**
+      - .github/workflows/host-tests.yml
+  push:
+    branches: [main]
+    paths:
+      - packages/**
+      - tests/host/**
+      - .github/workflows/host-tests.yml
+permissions:
+  contents: read
+jobs:
+  host-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install the compiler, the sandbox and PyYAML
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends bubblewrap g++ python3-yaml
+      # Ubuntu 24.04 does not let a normal user create the namespaces bubblewrap needs.
+      - name: Allow the sandbox
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Run the tests
+        run: tests/host/run.sh
+      - name: Check that the tests notice mistakes
+        run: tests/host/selftest.sh

@@ -4,7 +4,8 @@
 set -euo pipefail
 
 unset PACKAGES_DIR
-repo=$(realpath "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/../..")
+self=$(realpath "${BASH_SOURCE[0]}")
+repo=$(realpath "${self%/*}/../..")
 run=${repo}/tests/host/run.sh
 work=$(mktemp -d)
 trap 'rm -rf "${work}"' EXIT
@@ -71,6 +72,30 @@ mistake "a filter after a tested lambda" 2 "humidity has a filter that is not te
   "${sht}" '0.0f, 100.0f);' $'0.0f, 100.0f);\n      - offset: 5'
 mistake "a filter on the particle count" 2 "pm_0_3um has a filter that is not tested" \
   "${pms}" $'    update_interval: $pm_update_interval\n' $'        - multiply: 2\n    update_interval: $pm_update_interval\n'
+mistake "a filter on the raw temperature" 2 "temp_raw has a filter that is not tested" \
+  "${pmst}" $'      id: temp_raw\n' $'      id: temp_raw\n      filters:\n        - offset: 2\n'
+mistake "a default that switches batch correction on" 1 "FAIL  PM2.5: default settings" \
+  "${pms}" 'initial_value: 100.0' 'initial_value: 2.838'
+mistake "a default factor that is not 1" 1 "FAIL  PM2.5: default settings" \
+  "${pmst}" 'initial_value: 100.0' 'initial_value: 200.0'
+mistake "a default intercept" 1 "FAIL  PM2.5: default settings" \
+  "${pms}" $'max_value: 10.0\n    step: 0.1\n    initial_value: 0.0' $'max_value: 10.0\n    step: 0.1\n    initial_value: 10.0'
+mistake "a batch preset on a new device" 1 "FAIL  PM2.5: no batch preset" \
+  "${pmst}" 'initial_option: "None (manual)"' 'initial_option: "PMS5003T_20241222"'
+mistake "a filter on the raw temperature of the SHT40" 2 "temp_raw has a filter that is not tested" \
+  "${sht}" $'      id: temp_raw\n' $'      id: temp_raw\n      filters:\n        - offset: 2\n'
+while read -r setting low high value wrong; do
+  for sensor in "${sht}|SHT40: defaults change nothing" "${pmst}|PMS5003T: AirGradient's"; do
+    limits=$'    id: '"${setting}"$'\n    min_value: '"${low}"$'\n    max_value: '"${high}"$'\n    step: 0.01\n    initial_value: '
+    mistake "a default ${setting} in ${sensor%%|*}" 1 "FAIL  ${sensor#*|}" \
+      "${sensor%%|*}" "${limits}${value}" "${limits}${wrong}"
+  done
+done << 'DEFAULTS'
+temp_scale 0.5 2.0 1.0 1.1
+temp_offset -10.0 10.0 0.0 1.0
+humidity_scale 0.5 2.0 1.0 1.1
+humidity_offset -20.0 20.0 0.0 1.0
+DEFAULTS
 mistake "a preset that is not restored" 2 "pm_2_5_batch_preset is not restored" \
   "${pms}" $'initial_option: "None (manual)"\n    restore_value: true' $'initial_option: "None (manual)"\n    restore_value: false'
 mistake "a number that overflows" 2 "FAIL  sanitizer error" \
@@ -87,6 +112,10 @@ mistake "a sandbox that can write to the packages" 2 "the sandbox is not isolate
   "${host}/run.sh" "--ro-bind \"\${packages}\"" "--bind \"\${packages}\""
 mistake "a sandbox with a home directory" 2 "the sandbox is not isolated" \
   "${host}/run.sh" '--tmpfs /tmp' '--tmpfs /tmp --tmpfs /home'
+mistake "a sandbox that can write to the tests" 2 "the sandbox is not isolated" \
+  "${host}/run.sh" "--ro-bind \"\${repo}/tests/host\"" "--bind \"\${repo}/tests/host\""
+mistake "a sandbox with root's home directory" 2 "the sandbox is not isolated" \
+  "${host}/run.sh" '--tmpfs /tmp' '--tmpfs /tmp --tmpfs /root'
 mistake "a run over the time limit" 2 "stopped at the 600 s limit" \
   "${host}/run.sh" '--foreground 600' '--foreground 1'
 exit "${bad}"

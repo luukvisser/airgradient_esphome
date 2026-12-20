@@ -14,7 +14,8 @@ if [[ $# -gt 2 ]] || ! [[ ${seed} =~ ^[0-9]{1,9}$ && ${rounds} =~ ^[1-9][0-9]{0,
   exit 2
 fi
 
-repo=$(realpath "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/../..") || exit 2
+self=$(realpath "${BASH_SOURCE[0]}") || exit 2
+repo=$(realpath "${self%/*}/../..") || exit 2
 packages=${PACKAGES_DIR:-${repo}/packages} # another copy, e.g. to test the tests
 work=$(mktemp -d) || exit 2
 trap 'rm -rf "${work}" || true' EXIT

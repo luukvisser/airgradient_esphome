@@ -80,9 +80,9 @@ LAST = [
 ]
 
 
-# Inputs of the PM2.5 lambda: averaging is expected, anything else would change the value.
+# Inputs of the tested lambdas: averaging is expected, anything else would change the value.
 INPUTS = [(pkg, i) for pkg in (PMS, PMST) for i in ("pm_0_3um", "pm_2_5_raw")]
-INPUTS += [(PMST, "humidity_raw"), (SHT, "humidity_raw")]
+INPUTS += [(pkg, i) for pkg in (PMST, SHT) for i in ("humidity_raw", "temp_raw")]
 # Settings that must survive a restart (the air pressure is sent again by Home Assistant).
 SAVED = [r for r in RANGES if r != (S8, "co2_pressure_hpa")] + OPTIONS
 
@@ -171,11 +171,13 @@ def main():
         item = entity(pkg, ident, "min_value")
         print(
             f"const Range {pkg}_{ident}{{{float(item['min_value'])}f, "
-            f"{float(item['max_value'])}f}};"
+            f"{float(item['max_value'])}f, {float(item['initial_value'])}f}};"
         )
     for pkg, ident in OPTIONS:
-        options = ", ".join(f'"{o}"' for o in entity(pkg, ident, "options")["options"])
+        item = entity(pkg, ident, "options")
+        options = ", ".join(f'"{o}"' for o in item["options"])
         print(f"const std::vector<std::string> {pkg}_{ident}{{{options}}};")
+        print(f'const std::string {pkg}_{ident}_default{{"{item["initial_option"]}"}};')
 
 
 main()
