@@ -20,9 +20,9 @@ This is a fork of
 [MallocArray/airgradient_esphome](https://github.com/MallocArray/airgradient_esphome),
 the project it is built on. It is not made or supported by AirGradient.
 
-| AirGradient Default (Clock)                                                                                         | Large Numbers                                                             | Env Summary                                                                                         |
-| ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| ![Display with temperature, clock, CO₂, PM2.5, VOC and humidity](docs/images/display/airgradient-default-clock.png) | ![Display with only large numbers](docs/images/display/large-numbers.png) | ![Display with CO₂, PM2.5, temperature and humidity as a list](docs/images/display/env-summary.png) |
+| AirGradient Default                                                                                         | AirGradient Default (Clock)                                                                                         | Large Numbers                                                             |
+| ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| ![Display with temperature, humidity, CO₂, PM2.5, VOC and NOx](docs/images/display/airgradient-default.png) | ![Display with temperature, clock, CO₂, PM2.5, VOC and humidity](docs/images/display/airgradient-default-clock.png) | ![Display with only large numbers](docs/images/display/large-numbers.png) |
 
 | CO2 Bar                                                                                 | 5CO2+5PM2.5+1VOC                                                                   | GO IAQS                                          |
 | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------ |
