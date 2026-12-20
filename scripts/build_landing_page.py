@@ -32,6 +32,12 @@ TEMPLATE = """<!doctype html>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
+    <meta name="description" content="{description}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="{title}" />
+    <meta property="og:description" content="{description}" />
+    <meta property="og:image" content="{image}" />
+    <meta name="twitter:card" content="summary_large_image" />
     <script
       type="module"
       src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"
@@ -113,9 +119,30 @@ def main() -> int:
         help="Root of the Pages site being assembled",
     )
     parser.add_argument("--repo", required=True, help="owner/repo for footer links")
-    parser.add_argument("--title", default="ESPHome firmware")
+    parser.add_argument(
+        "--title", default="AirGradient ONE & Open Air — ESPHome firmware"
+    )
+    parser.add_argument(
+        "--description",
+        default=(
+            "ESPHome firmware for the AirGradient ONE and Open Air: install from "
+            "your browser over USB, change settings live in Home Assistant, and "
+            "choose when to install OTA updates."
+        ),
+    )
+    parser.add_argument(
+        "--image",
+        default=None,
+        help="Absolute URL for og:image; defaults to the social preview banner "
+        "in this repository",
+    )
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
+
+    image = args.image or (
+        f"https://raw.githubusercontent.com/{args.repo}/main/"
+        "docs/images/social-preview.png"
+    )
 
     registry = _load_yaml(args.devices_file)
     cards: list[str] = []
@@ -156,6 +183,8 @@ def main() -> int:
     args.output.write_text(
         TEMPLATE.format(
             title=html.escape(args.title),
+            description=html.escape(args.description),
+            image=html.escape(image),
             cards="\n".join(cards),
             repo=html.escape(args.repo),
         )

@@ -315,7 +315,7 @@ jobs:
               --devices-file devices.yaml \
               --site-dir site \
               --repo "${REPO}" \
-              --title "ESPHome firmware" \
+              --title "AirGradient ONE & Open Air — ESPHome firmware" \
               --output site/index.html
 
             # GitHub Pages treats leading-underscore paths as Jekyll
