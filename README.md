@@ -20,6 +20,8 @@ This is a fork of
 [MallocArray/airgradient_esphome](https://github.com/MallocArray/airgradient_esphome),
 the project it is built on. It is not made or supported by AirGradient.
 
+![An AirGradient ONE with its display and LED bar lit](docs/images/airgradient-one.jpg)
+
 | AirGradient Default                                                                                         | AirGradient Default (Clock)                                                                                         | Large Numbers                                                             |
 | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
 | ![Display with temperature, humidity, CO₂, PM2.5, VOC and NOx](docs/images/display/airgradient-default.png) | ![Display with temperature, clock, CO₂, PM2.5, VOC and humidity](docs/images/display/airgradient-default-clock.png) | ![Display with only large numbers](docs/images/display/large-numbers.png) |
