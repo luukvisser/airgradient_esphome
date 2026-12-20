@@ -77,6 +77,10 @@ There are three common choices of firmware for these monitors:
 All three can work without the AirGradient cloud, and all three can send your readings
 to the AirGradient dashboard.
 
+The AirGradient app still works with this firmware: with **Upload to AirGradient
+Dashboard** switched on, it shows your readings. You cannot edit the monitor's settings
+from within the app — those are changed in Home Assistant or on the monitor's web page.
+
 **Another firmware may suit you better:**
 
 - **AirGradient's own**, if you want MQTT without editing YAML, AirGradient's app and
