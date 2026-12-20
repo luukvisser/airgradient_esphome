@@ -64,6 +64,14 @@ mistake "a jump at zero" 1 "FAIL  PM2.5: rises smoothly with raw" \
   "${pms}" 'result = std::min(result, pm_2_5_calibrated);' ''
 mistake "a jump at zero on the Open Air" 1 "FAIL  PM2.5: known outcomes" \
   "${pmst}" 'result = std::min(result, pm_2_5_calibrated);' ''
+mistake "a jump from the count to the raw value" 1 "FAIL  PM2.5: no jump from the particle count" \
+  "${pms}" '- 25.0) / 6.0;' '- 25.0) / 12.0;'
+mistake "no change from the count to the raw value on the Open Air" 1 "FAIL  PM2.5: no jump from the particle count" \
+  "${pmst}" 'pm_2_5_calibrated_low < 31.0' 'false'
+mistake "the raw value already counts at 25" 1 "FAIL  PM2.5: the raw value counts only above 25" \
+  "${pms}" 'pm_2_5_calibrated_low <= 25.0' 'pm_2_5_calibrated_low < 25.0'
+mistake "the raw value already counts at 25 on the Open Air" 1 "FAIL  PM2.5: the raw value counts only above 25" \
+  "${pmst}" 'pm_2_5_calibrated_low <= 25.0' 'pm_2_5_calibrated_low < 25.0'
 mistake "unknown humidity at zero" 1 "FAIL  PM2.5: without humidity" \
   "${pmst}" 'if (pm_2_5_calibrated <= 0) {' 'if (pm_2_5_calibrated < 0) {'
 mistake "a renamed setting" 2 "expected exactly one" \

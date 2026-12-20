@@ -198,6 +198,8 @@ static void choose(const Pm &p, const std::string &name) {
 }
 
 static double mixed(double a, double b, double part) { return a + (b - a) * part; }
+// Batch correction: the particle count up to 25, the raw value from 31, a mix in between.
+static double corrected(double low, double raw) { return low <= 25 ? low : low >= 31 ? raw : mixed(low, raw, (low - 25) / 6); }
 // EPA 2021 formula, written as its straight and curved parts with a transition in between.
 // In the first part (x below 30) it never gives more than x, so that it starts at 0.
 static double epa(double x, double h) {
@@ -236,13 +238,13 @@ static void pm_rules_round() {
   const float h = humidity_raw.state = rnd(0, 19) == 0 ? NAN : rndf(0, 100);
   const double s = pm_2_5_scaling_factor.state / 100.0, i = pm_2_5_intercept.state;
   const bool batch = s != 1 || i != 0;
-  const double low = s * count + i, used = batch && low < 31 ? low : raw;
+  const double low = s * count + i, used = batch ? corrected(low, raw) : raw;
   const float got = get(p.pm25());
 #define PM_CASE "%s x100=%g intercept=%g count=%g raw=%g h=%g got=%g", b.name, s * 100, i, count, raw, h, got
   if (batch && isnan(count)) {
     CHECK("PM2.5: unknown while batch correction has no particle count", isnan(got), PM_CASE);
-  } else if (batch && (std::fabs(low - 31) < 1e-6 || (low != 0 && std::fabs(low) < 1e-6))) {
-    return;  // rounding decides at these two steps
+  } else if (batch && low != 0 && std::fabs(low) < 1e-6) {
+    return;  // rounding decides whether this is zero
   } else if (isnan(used)) {
     CHECK("PM2.5: unknown while the raw value it needs is missing", isnan(got), PM_CASE);
   } else if (used <= 0) {
@@ -307,11 +309,10 @@ static void preset_checks(const Pm &p) {
     for (int count = 0; count <= 8000; count += 50)
       for (float h = 0; h <= 100; h += 10) {
         const double low = b.factor * count;
-        if (!none && std::fabs(low - 31) < 0.01) continue;  // float against double at the switch
         pm_0_3um.state = count;
         humidity_raw.state = h;
-        pm_2_5_raw.state = 120;  // used above 31, and without a preset
-        const double used = none || low >= 31 ? 120 : low;
+        pm_2_5_raw.state = 120;  // used from 31, partly from 25, and without a preset
+        const double used = none ? 120 : corrected(low, 120);
         const float got = get(p.pm25());
         const double want = b.palas || used == 0 ? used : epa(used, h);
         if (b.palas)
@@ -319,6 +320,23 @@ static void preset_checks(const Pm &p) {
         else
           CHECK("PM2.5: Plantower preset and manual get the EPA formula", std::fabs(got - want) < 0.01, "%s count=%d h=%g got=%g want=%g", b.name, count, h, got, want);
       }
+  }
+  // Over the whole change from count to raw, also when the two differ a lot.
+  for (const auto &b : table) {
+    if (b.factor == 1) continue;
+    choose(p, b.name);
+    humidity_raw.state = 50;
+    for (float raw : {10.0f, 60.0f}) {
+      pm_2_5_raw.state = raw;
+      pm_0_3um.state = 0;
+      float before = get(p.pm25());
+      for (int count = 1; b.factor * count < 40; count++) {
+        pm_0_3um.state = count;
+        const float now = get(p.pm25());
+        CHECK("PM2.5: no jump from the particle count to the raw value", std::fabs(now - before) < 0.5f, "%s raw=%g count=%d %g -> %g", b.name, raw, count, before, now);
+        before = now;
+      }
+    }
   }
   for (const auto &b : table) {
     if (!b.palas) continue;
@@ -402,11 +420,20 @@ static void pm_fixed() {
     CHECK("PM2.5: without humidity 0 stays 0 and the rest is unknown", zero == 0 && isnan(get(p.pm25())), "raw 0: %g, raw 2: %g", zero, get(p.pm25()));
   }
   humidity_raw.state = 50;
-  // Factor 1 and intercept 1 hit the switch to raw PM2.5 exactly: 30 + 1 = 31.
+  // With factor 1 and intercept 1 the count gives exactly 31 (30 + 1), where the raw value takes over.
   pm_2_5_intercept.state = 1;
   pm_0_3um.state = 30;
   pm_2_5_raw.state = 100;
   CHECK("PM2.5: exactly 31 uses the raw value", std::fabs(get(pms_pm25()) - 80.04f) < 0.01f && std::fabs(get(pmst_pm25()) - 80.04f) < 0.01f, "got=%g", get(pms_pm25()));
+  // Up to 25 (24 + 1) the raw value is not used; above it (27 + 1) it is, so unknown raw gives unknown.
+  pm_2_5_raw.state = NAN;
+  for (const Pm &p : PM) {
+    pm_0_3um.state = 24;
+    const float at25 = get(p.pm25());
+    pm_0_3um.state = 27;
+    CHECK("PM2.5: the raw value counts only above 25", std::fabs(at25 - 14.54f) < 0.01f && isnan(get(p.pm25())), "raw unknown, at 25: %g want 14.54, at 28: %g want nan", at25, get(p.pm25()));
+  }
+  pm_2_5_raw.state = 100;
   pm_2_5_intercept.state = 0;
   pm_2_5.state = NAN;
   CHECK("AQI: missing PM2.5 gives a missing AQI", isnan(get(pm_aqi())), "-");
@@ -521,7 +548,7 @@ static void api_round() {
 }
 
 // Update this when you add or remove a check: a check that no longer runs must be noticed.
-static const size_t CHECKS = 68;
+static const size_t CHECKS = 70;
 
 int main(int argc, char **argv) {
   const unsigned long seed = argc > 1 ? strtoul(argv[1], nullptr, 10) : 1;
