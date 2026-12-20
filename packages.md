@@ -164,7 +164,8 @@ causes unstable spin-up readings, so a sub-2-minute duty cycle is not used.
 An EPA correction algorithm is applied, except with a Batch Preset that uses
 AirGradient's Palas factor: below 31 µg/m³ that factor already matches a reference
 instrument, and from 31 µg/m³ up PM2.5 is the raw sensor value, as in AirGradient's
-firmware. A value of zero or less reads 0. Per-device calibration controls are exposed:
+firmware. Below 30 µg/m³ the EPA result is never higher than the measured value, so that
+PM2.5 runs down to 0 without a jump. Per-device calibration controls are exposed:
 
 ```yaml
 substitutions:

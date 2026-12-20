@@ -198,10 +198,11 @@ static void choose(const Pm &p, const std::string &name) {
 
 static double mixed(double a, double b, double part) { return a + (b - a) * part; }
 // EPA 2021 formula, written as its straight and curved parts with a transition in between.
+// In the first part (x below 30) it never gives more than x, so that it starts at 0.
 static double epa(double x, double h) {
-  const double low = 0.524 * x - 0.0862 * h + 5.75, mid = 0.786 * x - 0.0862 * h + 5.75;
+  const double offset = 5.75 - 0.0862 * h, low = 0.524 * x + offset, mid = 0.786 * x + offset;
   const double high = 2.966 + 0.69 * x + 8.84e-4 * x * x;
-  const double v = x < 30 ? low : x < 50 ? mixed(low, mid, (x - 30) / 20) : x < 210 ? mid : x < 260 ? mixed(mid, high, (x - 210) / 50) : high;
+  const double v = x < 30 ? (low > x ? x : low) : x < 50 ? mixed(low, mid, (x - 30) / 20) : x < 210 ? mid : x < 260 ? mixed(mid, high, (x - 210) / 50) : high;
   return v < 0 ? 0 : v;  // keeps a missing value
 }
 
@@ -275,11 +276,11 @@ static void pm_round() {
   const float v = get(pms_pm25());
   pm_2_5_raw.state = raw + 0.01f;
   const float w = get(pms_pm25());
-  CHECK("PM2.5: rises smoothly with raw", raw == 0 || (w >= v - 1e-3f && w - v < 0.1f), "raw=%g h=%g %g -> %g", raw, h, v, w);
+  CHECK("PM2.5: rises smoothly with raw", w >= v - 1e-3f && w - v < 0.1f, "raw=%g h=%g %g -> %g", raw, h, v, w);
   pm_2_5_raw.state = 0.0f;
   pm_0_3um.state = 0.0f;
   const float zero = get(pms_pm25());
-  CHECK("PM2.5: clean air (raw 0) reads 0, as AirGradient does", zero == 0.0f, "h=%.1f%% reads %.2f ug/m3", h, zero);
+  CHECK("PM2.5: clean air (raw 0) reads 0", zero == 0.0f, "h=%.1f%% reads %.2f ug/m3", h, zero);
   pm_2_5_raw.state = NAN;
   CHECK("PM2.5: missing raw value stays missing", isnan(get(pms_pm25())) && isnan(get(pmst_pm25())), "h=%g", h);
 
@@ -373,11 +374,19 @@ static void pm_fixed() {
   // Fixed outcomes of the formula, worked out by hand.
   pm_2_5_batch_preset.option = "None (manual)";
   humidity_raw.state = 50;
-  static const float EPA[][2] = {{20, 11.92f}, {40, 27.64f}, {100, 80.04f}, {235, 200.043f}, {300, 289.526f}};
+  static const float EPA[][2] = {{0.5f, 0.5f}, {2, 2}, {4, 3.536f}, {20, 11.92f}, {40, 27.64f}, {100, 80.04f}, {235, 200.043f}, {300, 289.526f}};
   for (auto &e : EPA) {
     pm_2_5_raw.state = e[0];
-    CHECK("PM2.5: known outcomes of the EPA formula", std::fabs(get(pms_pm25()) - e[1]) < 0.01f && std::fabs(get(pmst_pm25()) - e[1]) < 0.01f, "raw=%g want=%g got=%g", e[0], e[1], get(pms_pm25()));
+    CHECK("PM2.5: known outcomes of the EPA formula", std::fabs(get(pms_pm25()) - e[1]) < 0.01f && std::fabs(get(pmst_pm25()) - e[1]) < 0.01f, "raw=%g want=%g got=%g/%g", e[0], e[1], get(pms_pm25()), get(pmst_pm25()));
   }
+  humidity_raw.state = NAN;
+  for (const Pm &p : PM) {
+    pm_2_5_raw.state = 0;
+    const float zero = get(p.pm25());
+    pm_2_5_raw.state = 2;
+    CHECK("PM2.5: without humidity 0 stays 0 and the rest is unknown", zero == 0 && isnan(get(p.pm25())), "raw 0: %g, raw 2: %g", zero, get(p.pm25()));
+  }
+  humidity_raw.state = 50;
   // Factor 1 and intercept 1 hit the switch to raw PM2.5 exactly: 30 + 1 = 31.
   pm_2_5_intercept.state = 1;
   pm_0_3um.state = 30;
@@ -491,7 +500,7 @@ static void api_round() {
 }
 
 // Update this when you add or remove a check: a check that no longer runs must be noticed.
-static const size_t CHECKS = 65;
+static const size_t CHECKS = 66;
 
 int main(int argc, char **argv) {
   const unsigned long seed = argc > 1 ? strtoul(argv[1], nullptr, 10) : 1;

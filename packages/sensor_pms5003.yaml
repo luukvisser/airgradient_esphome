@@ -99,8 +99,7 @@ sensor:
       } else {
         pm_2_5_calibrated = pm_2_5_sensor;
       }
-      // No particles: skip the EPA formula, whose offset would add up to 5.75 µg/m³
-      // (AirGradient's firmware does the same).
+      // No particles: 0, also while the humidity is unknown.
       if (pm_2_5_calibrated <= 0) {
         return 0.0;
       }
@@ -128,6 +127,9 @@ sensor:
       double result = 0.0;
       if (pm_2_5_calibrated < 30.0) {
         result = (0.524 * pm_2_5_calibrated) - (0.0862 * humidity) + 5.75;
+        // Near zero the offset adds more than was measured: 1.4 µg/m³ at 50 % raw humidity. Never
+        // show more than was measured there, so that PM2.5 runs down to 0 without a jump.
+        result = std::min(result, pm_2_5_calibrated);
       } else if (pm_2_5_calibrated < 50.0) {
         result = (0.786 * (pm_2_5_calibrated / 20.0 - 1.5) + 0.524 * (1.0 - (pm_2_5_calibrated / 20.0 - 1.5))) * pm_2_5_calibrated - (0.0862 * humidity) + 5.75;
       } else if (pm_2_5_calibrated < 210.0) {

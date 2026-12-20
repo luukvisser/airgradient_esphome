@@ -59,6 +59,12 @@ mistake "a missing particle count" 1 "FAIL  PM2.5: unknown while batch" \
   "${pmst}" 'if (batch && isnan(pm_0_3um_raw))' 'if (false)'
 mistake "the two PM2.5 lambdas differ" 1 "FAIL  PM2.5: PMS5003 and PMS5003T agree" \
   "${pmst}" 'return result < 0.0 ? 0.0 : result;' 'return result < 0.0 ? 0.0 : result * 1.5;'
+mistake "a jump at zero" 1 "FAIL  PM2.5: rises smoothly with raw" \
+  "${pms}" 'result = std::min(result, pm_2_5_calibrated);' ''
+mistake "a jump at zero on the Open Air" 1 "FAIL  PM2.5: known outcomes" \
+  "${pmst}" 'result = std::min(result, pm_2_5_calibrated);' ''
+mistake "unknown humidity at zero" 1 "FAIL  PM2.5: without humidity" \
+  "${pmst}" 'if (pm_2_5_calibrated <= 0) {' 'if (pm_2_5_calibrated < 0) {'
 mistake "a renamed setting" 2 "expected exactly one" \
   "${sht}" $'\n    id: humidity_scale\n' $'\n    id: humidity_scale_renamed\n'
 mistake "a filter after a tested lambda" 2 "humidity has a filter that is not tested" \

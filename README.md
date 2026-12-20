@@ -240,8 +240,17 @@ AirGradient publishes SLR scaling factors for specific Plantower manufacturing b
 **Plantower** factor needs the EPA 2021 formula on top; a **Palas** factor already
 matches a reference instrument, so the presets that use one skip the EPA formula. From
 31 µg/m³ up the raw sensor value is used, with the EPA formula for a Plantower preset
-and without it for a Palas preset, as in AirGradient's firmware. A value of zero or less
-reads 0. This repo bakes them into a runtime **Batch Preset** select — one per sensor,
+and without it for a Palas preset, as in AirGradient's firmware.
+
+In dry air the EPA formula adds more near zero than the sensor measured: at 50 %
+humidity it makes 1.4 µg/m³ of a measured 0. Below 30 µg/m³ the result is therefore
+never higher than the measured value, so PM2.5 runs down to 0 without a jump. At 50 %
+humidity this makes a difference below 3 µg/m³, in drier air up to 12 µg/m³, and none
+from 67 % up. This is the sensor's raw humidity, which on the Open Air is lower than the
+humidity it shows: 34 % raw is shown as 50 %. AirGradient's firmware does this
+differently: it reads 0 at a measured 0, and jumps to the full formula above it.
+
+This repo bakes the factors into a runtime **Batch Preset** select — one per sensor,
 since the two devices ship different Plantower modules:
 
 - **AirGradient ONE** uses the **PMS5003** → _PMS5003 PM2.5 Batch Preset_
