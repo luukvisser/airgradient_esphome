@@ -303,8 +303,8 @@ Categories:
 | 4–7   | Moderate  |
 | 0–3   | Unhealthy |
 
-The score is the minimum of the per-pollutant subscores (PM2.5 and CO2), with a −1
-synergetic deduction applied when the combined score is ≤ 7. Also emits a **GO IAQS
+The score is the minimum of the per-pollutant subscores (PM2.5 and CO2). When both
+subscores are equal and ≤ 7, a −1 synergetic deduction applies. Also emits a **GO IAQS
 Summary** text sensor with the category string.
 
 ### `sensor_wifi.yaml`
