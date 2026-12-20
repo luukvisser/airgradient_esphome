@@ -7,82 +7,48 @@ selectable from Home Assistant or the built-in web UI (default: **CO2 Bar**).
 
 ## Modes at a glance
 
-| Mode                 | LED layout                                                    | Sensors         |
-| -------------------- | ------------------------------------------------------------- | --------------- |
-| **5CO2+5PM2.5+1VOC** | 5 LEDs CO₂ · 5 LEDs PM2.5 · 1 LED VOC                         | CO₂, PM2.5, VOC |
-| **5CO2+5PM2.5**      | 5 LEDs CO₂ · 5 LEDs PM2.5 · LED 10 off                        | CO₂, PM2.5      |
-| **5CO2+3PM25+1VOC**  | 5 CO₂ · 3 PM2.5 · 1 VOC · 2 off                               | CO₂, PM2.5, VOC |
-| **CO2**              | All 11 LEDs reflect CO₂                                       | CO₂             |
-| **PM2.5**            | All 11 LEDs reflect PM2.5                                     | PM2.5           |
-| **VOC**              | All 11 LEDs reflect VOC index                                 | VOC             |
-| **CO2 Bar** ★        | Bar fills right→left; 1 LED at < 600 ppm → 11 at ≥ 1 500 ppm  | CO₂             |
-| **PM2.5 Bar**        | Bar fills right→left; 1 LED at < 2.5 µg/m³ → 11 at ≥ 25 µg/m³ | PM2.5           |
-| **GO IAQS**          | Bar fills right→left from score 0–10; LED 10 always off       | GO IAQS score   |
-| **Test**             | All 11 LEDs white at full brightness                          | —               |
-| **Off**              | Strip off                                                     | —               |
+| Mode                 | Looks like                                                                         | Shows                                                                                 |
+| -------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| **CO2 Bar ★**        | <img src="images/led/co2-bar.png" alt="CO2 Bar mode" width="276">                  | Fills from right to left: 1 LED below 600 ppm, all 11 from 1500 ppm                   |
+| **PM2.5 Bar**        | <img src="images/led/pm25-bar.png" alt="PM2.5 Bar mode" width="276">               | Fills from right to left: 1 LED below 2.5 µg/m³, all 11 from 25 µg/m³                 |
+| **GO IAQS**          | <img src="images/led/go-iaqs.png" alt="GO IAQS mode" width="276">                  | Fills from right to left as the GO IAQS score gets worse; the rightmost LED stays off |
+| **5CO2+5PM2.5+1VOC** | <img src="images/led/5co2-5pm25-1voc.png" alt="5CO2+5PM2.5+1VOC mode" width="276"> | From left to right: 5 LEDs CO₂, 5 PM2.5, 1 VOC                                        |
+| **5CO2+5PM2.5**      | <img src="images/led/5co2-5pm25.png" alt="5CO2+5PM2.5 mode" width="276">           | From left to right: 5 LEDs CO₂, 5 PM2.5, 1 off                                        |
+| **5CO2+3PM25+1VOC**  | <img src="images/led/5co2-3pm25-1voc.png" alt="5CO2+3PM25+1VOC mode" width="276">  | From left to right: 5 LEDs CO₂, 3 PM2.5, 1 off, 1 VOC, 1 off                          |
+| **CO2**              | <img src="images/led/co2.png" alt="CO2 mode" width="276">                          | All LEDs show CO₂                                                                     |
+| **PM2.5**            | <img src="images/led/pm25.png" alt="PM2.5 mode" width="276">                       | All LEDs show PM2.5                                                                   |
+| **VOC**              | <img src="images/led/voc.png" alt="VOC mode" width="276">                          | All LEDs show the VOC index                                                           |
+| **Test**             | <img src="images/led/test.png" alt="Test mode" width="276">                        | All LEDs white at full brightness, to check the strip                                 |
+| **Off**              | <img src="images/led/off.png" alt="Off mode" width="276">                          | All LEDs off                                                                          |
+
+_Example readings: CO₂ 1050 ppm, PM2.5 6.4 µg/m³, VOC 130, NOx 1, 21.4 °C, 48 %._ _Drawn
+at 100 % brightness; the default is 35 %, and colors on real LEDs look a little
+different._
 
 ★ default on first boot
 
 ---
 
-## LED layouts
+## How the bars fill
 
-**5CO2+5PM2.5+1VOC** — three sensors in three zones:
+The CO₂ and PM2.5 bars grow and change color as the value rises. In the upper half of
+each step the next LED already lights, dimmer than the rest (not when **LED Brightness
+%** is below 30 %).
 
-```mermaid
-packet-beta
-    0-4: "CO₂  (LEDs 0–4)"
-    5-9: "PM2.5  (LEDs 5–9)"
-    10-10: "VOC  (LED 10)"
-```
-
-**5CO2+5PM2.5** — same layout, LED 10 off:
-
-```mermaid
-packet-beta
-    0-4: "CO₂  (LEDs 0–4)"
-    5-9: "PM2.5  (LEDs 5–9)"
-    10-10: "off"
-```
-
-**5CO2+3PM25+1VOC** — compact variant, LEDs 8 and 10 unused:
-
-```mermaid
-packet-beta
-    0-4: "CO₂  (LEDs 0–4)"
-    5-7: "PM2.5  (LEDs 5–7)"
-    8-8: "off"
-    9-9: "VOC  (LED 9)"
-    10-10: "off"
-```
-
-**CO2 / PM2.5 / VOC** — single sensor across all 11 LEDs:
-
-```mermaid
-packet-beta
-    0-10: "sensor color  (all 11 LEDs)"
-```
-
-**CO2 Bar / PM2.5 Bar** — quantity bar that grows right→left as the value rises:
-
-```mermaid
-packet-beta
-    0-5: "← increasingly lit as value rises"
-    6-10: "lit first →"
-```
+| CO₂      | CO2 Bar                                                                       |
+| -------- | ----------------------------------------------------------------------------- |
+| 500 ppm  | <img src="images/led/co2-bar-500.png" alt="CO2 Bar at 500 ppm" width="276">   |
+| 800 ppm  | <img src="images/led/co2-bar-800.png" alt="CO2 Bar at 800 ppm" width="276">   |
+| 1000 ppm | <img src="images/led/co2-bar-1000.png" alt="CO2 Bar at 1000 ppm" width="276"> |
+| 1200 ppm | <img src="images/led/co2-bar-1200.png" alt="CO2 Bar at 1200 ppm" width="276"> |
+| 1500 ppm | <img src="images/led/co2-bar-1500.png" alt="CO2 Bar at 1500 ppm" width="276"> |
 
 | Bar mode      | 1 LED lit (right) | All 11 LEDs lit | Step per LED |
 | ------------- | ----------------- | --------------- | ------------ |
 | **CO2 Bar**   | < 600 ppm         | ≥ 1 500 ppm     | 100 ppm      |
 | **PM2.5 Bar** | < 2.5 µg/m³       | ≥ 25 µg/m³      | 2.5 µg/m³    |
 
-**GO IAQS** — score bar, LED 10 always off:
-
-```mermaid
-packet-beta
-    0-9: "bar fills right→left  (score 10 = 0 LEDs lit · score 0 = 10 LEDs lit)"
-    10-10: "always off"
-```
+The GO IAQS bar shows the score from 10 (best, no LEDs) to 0 (worst, 10 LEDs):
 
 | GO IAQS score | LEDs lit | Color  |
 | ------------- | -------- | ------ |
@@ -90,26 +56,27 @@ packet-beta
 | 4 – 7         | 3 – 6    | Orange |
 | 0 – 3         | 7 – 10   | Red    |
 
-**Test** — all 11 LEDs white at full brightness (hardware check). **Off** — strip off.
-
 ---
 
 ## Color thresholds
 
-Colors transition smoothly between steps. Thresholds follow published health guidelines.
+Each color is reached at the value below, and the bar blends from one color to the next.
+The color moves in small steps: 50 ppm for CO₂, 1.25 µg/m³ for PM2.5 and 25 for VOC.
 
-| Color  | CO₂ (ppm)     | PM2.5 (µg/m³) | VOC index |
-| ------ | ------------- | ------------- | --------- |
-| Green  | < 600         | < 5           | < 175     |
-| Yellow | 600 – 900     | 5 – 15        | 175 – 225 |
-| Orange | 900 – 1 000   | 15 – 25       | 225 – 300 |
-| Red    | 1 000 – 1 200 | 25 – 35       | 300 – 375 |
-| Purple | > 1 200       | > 35          | > 375     |
+| Color  | CO₂ (ppm) | PM2.5 (µg/m³) | VOC index |
+| ------ | --------- | ------------- | --------- |
+| Green  | 600       | 0             | 175       |
+| Yellow | 900       | 5             | 225       |
+| Orange | 1 000     | 10            | 300       |
+| Red    | 1 200     | 15            | 375       |
+| Purple | 1 500     | 25            | 475       |
 
-CO₂ thresholds follow ASHRAE/UBA indoor ventilation guidance. PM2.5 thresholds follow
-the 2021 WHO global air quality guidelines. VOC thresholds are calibrated around the
-SGP41 baseline: 175 is typical clean indoor air; values above 200 indicate increasing
-VOC events.
+Below the green value the bar is green, above the purple value it is purple.
+
+CO₂ thresholds follow ASHRAE/UBA indoor ventilation guidance. For PM2.5, 5 and 15 µg/m³
+are the yearly and daily limits of the 2021 WHO guidelines. VOC thresholds are
+calibrated around the SGP41 baseline: 175 is typical clean indoor air; values above 200
+indicate increasing VOC events.
 
 All thresholds are configurable via `substitutions` in `packages/led_combo.yaml`.
 
@@ -117,9 +84,9 @@ All thresholds are configurable via `substitutions` in `packages/led_combo.yaml`
 
 ## Brightness and effects
 
-**Perceptual brightness correction** — a gamma ~2.0 curve is applied to the **LED
-Brightness %** slider so the low end of the range produces visibly distinct levels
-instead of spending most of the range near-off.
+**Perceptual brightness correction** — ESPHome's default gamma correction (2.8) is
+applied to the LEDs, so that the steps of the **LED Brightness %** slider look more
+even.
 
 **LED fade** — outer LEDs in each group are dimmed relative to the centre LED,
 controlled by the **LED Fade %** slider. Set to 0 for uniform brightness across a group.

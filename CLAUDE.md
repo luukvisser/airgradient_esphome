@@ -1,9 +1,8 @@
 # CLAUDE.md — Tooling guide for AI coding agents
 
-For repository architecture, directory layout, local dev setup, and ESPHome commands see
-**README.md**. For YAML conventions, naming rules, package authoring, commit format, and
-PR checklist see **CONTRIBUTING.md**. This file covers only the code quality tooling
-added on top of those.
+For repository layout, local dev setup, ESPHome commands, YAML conventions, naming
+rules, package authoring, commit format, and the PR checklist see **CONTRIBUTING.md**.
+This file covers only the code quality tooling added on top of those.
 
 ---
 
@@ -71,6 +70,15 @@ uvx pre-commit run ruff --all-files
 # Update all hooks to their latest pinned versions
 uvx pre-commit autoupdate
 ```
+
+---
+
+## Checking display and LED changes
+
+After changing `packages/display_sh1106_multi_page.yaml` or `packages/led_combo.yaml`,
+run `scripts/render_previews/run.sh /tmp/preview` and look at
+`/tmp/preview/overview.png`. Try missing (`CO2=nan`) and extreme readings too. See
+[its README](scripts/render_previews/README.md).
 
 ---
 

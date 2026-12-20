@@ -3,7 +3,7 @@
 # enabled on the ONE), so once the device is adopted into Home Assistant it
 # receives the current time and HA's configured timezone automatically — no
 # device-side timezone configuration needed. The clock shows "--:--" until the
-# first sync and whenever HA is disconnected.
+# first sync after a start, and keeps running while HA is briefly away.
 time:
   - platform: homeassistant
     id: ha_time

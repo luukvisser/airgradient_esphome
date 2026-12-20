@@ -1,0 +1,111 @@
+---
+# Draws every display page and LED mode with the real packages on a computer.
+# Used by run.sh, not by a monitor. The readings below are examples.
+esphome:
+  name: render-previews
+  on_boot:
+    - priority: -200
+      then:
+        - lambda: |-
+            // run.sh passes the readings, so other values need no new build.
+            auto reading = [](const char *name, float example) {
+              const char *value = getenv(name);
+              return value == nullptr ? example : strtof(value, nullptr);
+            };
+            id(co2).publish_state(reading("CO2", 1050));
+            id(pm_2_5).publish_state(reading("PM25", 6.4));
+            id(temp).publish_state(reading("TEMP", 21.4));
+            id(humidity).publish_state(reading("HUMIDITY", 48));
+            id(voc).publish_state(reading("VOC", 130));
+            id(nox).publish_state(reading("NOX", 1));
+            id(pm_2_5_aqi).update();
+            id(go_iaqs_score).update();
+            id(led_brightness).make_call().set_value(reading("LED_BRIGHTNESS", 100)).perform();
+            id(led_fade).make_call().set_value(reading("LED_FADE", 15)).perform();
+            id(display_boot_page).turn_off();
+        - delay: 1s
+        - script.execute: draw
+host:
+logger:
+  level: WARN
+external_components:
+  - source: components
+substitutions:
+  clock_time_id: fixed_clock
+  config_version: preview
+packages:
+  display: !include packages/display_sh1106_multi_page.yaml
+  led: !include packages/led.yaml
+  led_combo: !include packages/led_combo.yaml
+  go_iaqs: !include packages/sensor_go_iaqs.yaml
+  aqi: !include packages/sensor_pm25_aqi.yaml
+globals:
+  - id: fixed_clock
+    type: preview::Clock
+  - id: step
+    type: int
+    initial_value: "0"
+time:
+  - platform: host # only turns on ESPHome's time support
+sensor:
+  - {platform: template, id: co2}
+  - {platform: template, id: pm_2_5}
+  - {platform: template, id: temp}
+  - {platform: template, id: humidity}
+  - {platform: template, id: voc}
+  - {platform: template, id: nox}
+text_sensor:
+  - {platform: template, id: esphome_version}
+display:
+  - id: !extend oled_display
+    platform: preview
+    model: !remove
+    address: !remove
+light:
+  - id: !extend led_strip
+    output_id: led_strip_out
+    platform: preview
+    channel_colors: !remove
+    pin: !remove
+    num_leds: !remove
+    chipset: !remove
+    default_transition_length: 0s
+script:
+  - id: draw
+    then:
+      - while:
+          condition:
+            lambda: return id(step) < id(display_page_select).size();
+          then:
+            - lambda: id(display_page_select).make_call().set_index(id(step)).perform();
+            - delay: 100ms
+            - lambda: id(oled_display).save(std::to_string(id(step)++));
+      - lambda: id(step) = 0;
+      - while:
+          condition:
+            lambda: return id(step) < id(led_mode).size();
+          then:
+            - lambda: id(led_mode).make_call().set_index(id(step)).perform();
+            - delay: 100ms
+            - script.execute: update_leds
+            - delay: 100ms
+            - lambda: id(led_strip_out).save(std::to_string(id(step)++));
+      # The bar at five CO2 levels
+      - lambda: |-
+          if (!id(led_mode).has_option("CO2 Bar")) {
+            ESP_LOGE("draw", "LED mode CO2 Bar is gone: change this script");
+            exit(1);
+          }
+          id(led_mode).make_call().set_option("CO2 Bar").perform();
+          id(step) = 0;
+      - while:
+          condition:
+            lambda: return id(step) < 5;
+          then:
+            - lambda: |-
+                const int levels[] = {500, 800, 1000, 1200, 1500};
+                id(co2).publish_state(levels[id(step)]);
+            - script.execute: update_leds
+            - delay: 100ms
+            - lambda: id(led_strip_out).save("bar" + std::to_string(id(step)++));
+      - lambda: exit(0);

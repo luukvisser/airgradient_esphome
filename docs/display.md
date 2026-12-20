@@ -6,19 +6,23 @@ boot page shown automatically at startup.
 
 ## Pages
 
-| Page (option name)          | Contents                                                                                         |
-| --------------------------- | ------------------------------------------------------------------------------------------------ |
-| AirGradient Default ★       | Compact all-in-one: temp, humidity, CO2 (large), PM2.5 (large), VOC, NOx                         |
-| AirGradient Default (Clock) | Same as AirGradient Default, but a clock replaces humidity (top-right) and humidity replaces NOx |
-| Env Summary                 | CO2 · PM2.5 · Temperature · Humidity                                                             |
-| VOC Summary                 | CO2 · PM2.5 · VOC · NOx                                                                          |
-| CO2 & PM2.5                 | CO2 and PM2.5 in large type                                                                      |
-| Temp & Humidity             | Temperature and humidity in large type                                                           |
-| VOC & NOx                   | VOC index and NOx in large type                                                                  |
-| Combo                       | Temp, humidity, PM2.5, CO2, VOC, NOx, AQI                                                        |
-| Large Numbers               | CO2, humidity, PM2.5, temp in the largest font (no units)                                        |
-| Off                         | Turns the display off                                                                            |
-| _(Boot — startup only)_     | Device name, MAC address, firmware version; auto-dismissed after 10 s                            |
+| Page                            | Looks like                                                                                                  | Shows                                                                   |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| **AirGradient Default ★**       | <img src="images/display/airgradient-default.png" alt="AirGradient Default page" width="276">               | Temperature, humidity, CO₂, PM2.5, VOC and NOx                          |
+| **AirGradient Default (Clock)** | <img src="images/display/airgradient-default-clock.png" alt="AirGradient Default (Clock) page" width="276"> | The same, with a clock instead of humidity and humidity instead of NOx  |
+| **Env Summary**                 | <img src="images/display/env-summary.png" alt="Env Summary page" width="276">                               | CO₂, PM2.5, temperature and humidity                                    |
+| **VOC Summary**                 | <img src="images/display/voc-summary.png" alt="VOC Summary page" width="276">                               | CO₂, PM2.5, VOC and NOx                                                 |
+| **Large Numbers**               | <img src="images/display/large-numbers.png" alt="Large Numbers page" width="276">                           | CO₂, humidity, PM2.5 and temperature in the largest font, without units |
+| **CO2 & PM2.5**                 | <img src="images/display/co2-and-pm25.png" alt="CO2 & PM2.5 page" width="276">                              | CO₂ and PM2.5 in large type                                             |
+| **Temp & Humidity**             | <img src="images/display/temp-and-humidity.png" alt="Temp & Humidity page" width="276">                     | Temperature and humidity in large type                                  |
+| **VOC & NOx**                   | <img src="images/display/voc-and-nox.png" alt="VOC & NOx page" width="276">                                 | VOC and NOx index in large type                                         |
+| **Combo**                       | <img src="images/display/combo.png" alt="Combo page" width="276">                                           | Everything, with the US AQI for PM2.5                                   |
+| **Off**                         | <img src="images/display/off.png" alt="Off page" width="276">                                               | Nothing: all pixels are off                                             |
+
+_Example readings: CO₂ 1050 ppm, PM2.5 6.4 µg/m³, VOC 130, NOx 1, 21.4 °C, 48 %._
+
+At startup a **boot page** shows the model, MAC address, firmware version and ESPHome
+version for about 10 seconds.
 
 ★ default on first boot
 

@@ -11,11 +11,12 @@ environment, conventions, and the process for common contribution types.
 .
 ├── devices.yaml                    # registry: one entry per releasable device
 ├── airgradient-one.yaml            # ESPHome config for the ONE
+├── airgradient-open-air.yaml       # ESPHome config for the Open Air
 ├── packages/
 │   ├── airgradient_esp32-c3_board.yaml    # ESP32-C3 board + UART/I2C pin config
 │   ├── led.yaml                           # WS2812 LED strip base (brightness, fade)
-│   ├── led_combo.yaml                     # 11-LED strip: ten selectable modes
-│   ├── display_sh1106_multi_page.yaml     # multi-page OLED with per-page HA switches
+│   ├── led_combo.yaml                     # 11-LED strip: eleven selectable modes
+│   ├── display_sh1106_multi_page.yaml     # multi-page OLED with a page select
 │   ├── sensor_pms5003.yaml                # PM2.5 (PMS5003, with EPA / batch correction)
 │   ├── sensor_pms5003t.yaml               # PM2.5 + temp/humidity variant (PMS5003T)
 │   ├── sensor_pm25_aqi.yaml               # US AQI, included by both PM2.5 packages
@@ -26,25 +27,38 @@ environment, conventions, and the process for common contribution types.
 │   ├── airgradient_api_esp32-c3.yaml      # AirGradient dashboard upload
 │   ├── diagnostic_esp32.yaml              # Free memory, CPU temp, loop time
 │   ├── watchdog.yaml                      # Hardware watchdog pulse
-│   ├── config_button.yaml                 # GPIO button: temp unit + CO2 calibration
+│   ├── config_button.yaml                 # button: CO2 calibration, reset, update
 │   ├── captive_portal.yaml                # Fallback Wi-Fi AP + captive portal
 │   ├── button_factory_reset.yaml          # Factory-reset button
 │   ├── sensor_wifi.yaml                   # Wi-Fi RSSI sensor
-│   └── sensor_uptime.yaml                 # Device uptime sensor
+│   ├── sensor_uptime.yaml                 # Device uptime sensor
+│   ├── security.yaml                      # API encryption, safe mode, verified HTTPS
+│   ├── switch_network_services.yaml       # switches for web server, BLE, OTA, hotspot
+│   ├── time_homeassistant.yaml            # time for the clock page
+│   ├── update_check_interval.yaml         # how often to look for new firmware
+│   ├── wifi_power_save.yaml               # Wi-Fi power-save select
+│   └── certs/ca_bundle.pem                # trusted roots for HTTPS
 ├── docs/
 │   ├── led.md                      # LED indicator reference
 │   ├── display.md                  # Display pages reference
-│   ├── firmware.md                 # Installing firmware + OTA + published URLs
+│   ├── firmware.md                 # Installing, securing, OTA + published URLs
+│   ├── pm25.md                     # PM2.5 correction and batch presets
+│   ├── comparison.md               # comparison with the other two firmwares
 │   └── images/
-│       └── esphome_flash.png
+│       ├── display/                # display pages, drawn by render_previews
+│       └── led/                    # LED modes, drawn by render_previews
 ├── scripts/
 │   ├── build_manifest.py           # writes per-device manifest.json
+│   ├── render_previews/            # draws the display and LED images in docs/images
+│   ├── check_ca_bundle.sh          # checks that both hosts chain to the bundle
 │   └── build_landing_page.py       # rebuilds the Pages index listing every device
 ├── tests/host/                     # runs the sensor lambdas on a computer, see its README
 ├── pyproject.toml                  # pins esphome + pyyaml
 ├── .github/workflows/
 │   ├── build-firmware.yml          # tag-driven build + release + Pages
+│   ├── ca-bundle.yml               # weekly check of the trusted roots
 │   ├── host-tests.yml              # runs tests/host
+│   ├── pre-commit.yml              # formatting and lint
 │   └── validate.yml                # PR-time config validation, matrixed
 └── README.md
 ```
@@ -85,6 +99,17 @@ Build and flash over USB or OTA:
 ```bash
 esphome run airgradient-one.yaml
 ```
+
+### See display and LED changes without a monitor
+
+```bash
+scripts/render_previews/run.sh /tmp/preview            # example readings
+CO2=1400 PM25=80 scripts/render_previews/run.sh /tmp/preview
+```
+
+This draws every display page and LED mode with the code in `packages/` and puts them
+together in `/tmp/preview/overview.png`. A run takes about 10 seconds after the first
+one. See [its README](scripts/render_previews/README.md).
 
 ---
 
@@ -145,7 +170,7 @@ Use the conventional format: `type: short description`
 | `feat`     | New package or feature                           |
 | `fix`      | Bug fix                                          |
 | `refactor` | Internal restructuring with no functional change |
-| `docs`     | README, packages.md, or inline comment changes   |
+| `docs`     | README, docs/, packages.md, or inline comments   |
 | `ci`       | Workflow file changes                            |
 | `chore`    | Dependency bumps, tooling                        |
 
@@ -163,7 +188,8 @@ the diff.
 4. Add the package to `packages.md` under the appropriate category.
 5. Include it in `airgradient-one.yaml` (or the relevant device YAML) and open a PR.
 
-The `Validate configs` workflow will compile the full device config on your PR.
+The `Validate configs` workflow validates the full device config on your PR; it does not
+compile it.
 
 ---
 
@@ -218,7 +244,7 @@ update entity or config-button double-click).
 
 ```mermaid
 graph TD
-    TAG["git tag slug/vX.Y.Z\ngit push origin slug/vX.Y.Z"]
+    TAG["git tag slug/vX.Y.Z<br/>git push origin slug/vX.Y.Z"]
 
     TAG --> resolve
 
@@ -252,11 +278,34 @@ graph TD
 
 ---
 
+## Made for ESPHome requirements
+
+The firmware is designed to meet the
+[Made for ESPHome](https://esphome.io/guides/made_for_esphome/) requirements. Keep these
+in place when you change or add a device:
+
+| Requirement               | Where it's satisfied                               |
+| ------------------------- | -------------------------------------------------- |
+| ESP32 / supported variant | Set per device in its `packages/` board file       |
+| `project` identification  | `esphome.project` in each device's YAML            |
+| Open-source configuration | this repository                                    |
+| User-applied updates      | `update.http_request` → per-device `manifest.json` |
+| Wi-Fi provisioning (BLE)  | `improv_ble`                                       |
+| Wi-Fi provisioning (USB)  | `improv_serial`                                    |
+| Fallback Wi-Fi AP         | `wifi.ap` + `captive_portal`                       |
+| Dashboard adoption        | `dashboard_import.package_import_url`              |
+| No secrets / static IPs   | credential fields are commented out                |
+| IDs on components         | every top-level component has an explicit `id:`    |
+
+---
+
 ## Pull request checklist
 
 - [ ] `esphome config <device>.yaml` passes locally
 - [ ] If a new package was added: `packages.md` updated
 - [ ] If the device YAML changed: `project.version` bumped (or a note explaining why
       not)
+- [ ] If a display page or LED mode changed: images redrawn with
+      `scripts/render_previews/run.sh` (needs Docker)
 - [ ] Commit messages follow the conventional format
 - [ ] No secrets, API keys, or hardcoded IP addresses in any tracked file
