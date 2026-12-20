@@ -1,19 +1,19 @@
 ---
 name: CA bundle
-# The firmware trusts only packages/certs/ca_bundle.pem for HTTPS. Check that
+# The firmware trusts only packages/certs/airgradient-ca-bundle.pem for HTTPS. Check that
 # hw.airgradient.com and luukvisser.github.io still chain to it whenever the
 # bundle changes, and weekly so a server certificate change is caught before
 # it silently breaks cloud uploads and OTA update checks.
 on:
   pull_request:
     paths:
-      - packages/certs/ca_bundle.pem
+      - packages/certs/airgradient-ca-bundle.pem
       - scripts/check_ca_bundle.sh
       - .github/workflows/ca-bundle.yml
   push:
     branches: [main]
     paths:
-      - packages/certs/ca_bundle.pem
+      - packages/certs/airgradient-ca-bundle.pem
       - scripts/check_ca_bundle.sh
       - .github/workflows/ca-bundle.yml
   schedule:

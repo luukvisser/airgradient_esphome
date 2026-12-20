@@ -54,7 +54,7 @@ http_request:
   # the ESP-IDF bundle could not verify it); luukvisser.github.io uses a Let's
   # Encrypt chain. The bundle pins the AirGradient root (the same one
   # AirGradient's own firmware pins) plus the public roots GitHub Pages may
-  # use; see packages/certs/ca_bundle.pem for fingerprints and upkeep, and
+  # use; see packages/certs/airgradient-ca-bundle.pem for fingerprints and upkeep, and
   # scripts/check_ca_bundle.sh (run in CI) for the chain check.
   # ESPHome has one http_request component, so one trust list serves both
   # hosts: AirGradient's CA is also trusted for the update host.
@@ -62,5 +62,6 @@ http_request:
   # ESPHome looks for this relative to the main configuration directory
   # first, then next to this file. That second lookup finds the bundle both
   # in a local build and when this package is imported remotely into a
-  # user's own configuration.
-  ca_certificate_path: certs/ca_bundle.pem
+  # user's own configuration. The unique file name keeps a user's own bundle
+  # from shadowing this one in that first lookup.
+  ca_certificate_path: certs/airgradient-ca-bundle.pem

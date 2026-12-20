@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Checks that every HTTPS host the firmware talks to still chains to a root in
-# the pinned CA bundle (packages/certs/ca_bundle.pem), and that no root in the
+# the pinned CA bundle (packages/certs/airgradient-ca-bundle.pem), and that no root in the
 # bundle expires soon. The devices trust ONLY this bundle, so a host moving to
 # a CA that is not in it would silently stop cloud uploads and OTA update
 # checks. Run in CI (.github/workflows/ca-bundle.yml) and before each release.
@@ -8,7 +8,7 @@
 # Usage: scripts/check_ca_bundle.sh [bundle] [min_days_valid]
 set -euo pipefail
 
-bundle="${1:-packages/certs/ca_bundle.pem}"
+bundle="${1:-packages/certs/airgradient-ca-bundle.pem}"
 min_days="${2:-365}"
 hosts=(hw.airgradient.com luukvisser.github.io)
 failed=0
