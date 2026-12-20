@@ -162,10 +162,12 @@ published every 60 s via `throttle_average` filters. Stopping the fan between re
 causes unstable spin-up readings.
 
 An EPA correction algorithm is applied, except with a Batch Preset that uses
-AirGradient's Palas factor: below 31 µg/m³ that factor already matches a reference
-instrument, and from 31 µg/m³ up PM2.5 is the raw sensor value, as in AirGradient's
-firmware. Below 30 µg/m³ the EPA result is never higher than the measured value, so that
-PM2.5 runs down to 0 without a jump. Per-device calibration controls are exposed:
+AirGradient's Palas factor: up to 25 µg/m³, calculated from the particle count, that
+factor already matches a reference instrument, and from 31 µg/m³ up PM2.5 is the raw
+sensor value, as in AirGradient's firmware. Between 25 and 31 it moves gradually from
+the one to the other. Below 30 µg/m³ the EPA result is never higher than the measured
+value, so that PM2.5 runs down to 0 without a jump. Per-device calibration controls are
+exposed:
 
 ```yaml
 substitutions:

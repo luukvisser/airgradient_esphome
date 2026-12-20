@@ -101,12 +101,15 @@ sensor:
       if (batch && isnan(pm_0_3um_raw)) {
         return NAN;
       }
-      double pm_2_5_calibrated_low = scaling * pm_0_3um_raw + intercept;
-      double pm_2_5_calibrated = 0;
-      if (pm_2_5_calibrated_low < 31 && batch) {
+      const double pm_2_5_calibrated_low = scaling * pm_0_3um_raw + intercept;
+      double pm_2_5_calibrated = pm_2_5_sensor;
+      if (batch && pm_2_5_calibrated_low <= 25.0) {
         pm_2_5_calibrated = pm_2_5_calibrated_low;
-      } else {
-        pm_2_5_calibrated = pm_2_5_sensor;
+      } else if (batch && pm_2_5_calibrated_low < 31.0) {
+        // AirGradient switches from the particle count to the raw value at 31. The two can differ
+        // a lot there, so move over gradually from 25 instead of with a jump.
+        const double part = (pm_2_5_calibrated_low - 25.0) / 6.0;
+        pm_2_5_calibrated = pm_2_5_calibrated_low + (pm_2_5_sensor - pm_2_5_calibrated_low) * part;
       }
       // No particles: 0, also while the humidity is unknown.
       if (pm_2_5_calibrated <= 0) {
@@ -114,7 +117,7 @@ sensor:
       }
       // These presets use AirGradient's Palas factor, which already matches a reference
       // instrument: the EPA formula on top would correct the result a second time. From 31 up
-      // this is raw PM2.5 without EPA, as in AirGradient's firmware.
+      // this is raw PM2.5 without EPA, as in AirGradient's firmware; from 25 to 31 partly.
       // Only while the preset's own values are set: another factor or intercept gets EPA. The web
       // UI shows three decimals, so the factor rounded to three decimals counts as well.
       const auto preset = id(pm_2_5_batch_preset).current_option();

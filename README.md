@@ -236,11 +236,14 @@ Everything below repeats these in context alongside the stock-firmware equivalen
 #### PM2.5 batch calibration presets
 
 AirGradient publishes SLR scaling factors for specific Plantower manufacturing batches
-(the factor multiplies the PM0.3 particle count for readings below 31 µg/m³). A
+(the factor multiplies the PM0.3 particle count for readings up to 25 µg/m³). A
 **Plantower** factor needs the EPA 2021 formula on top; a **Palas** factor already
 matches a reference instrument, so the presets that use one skip the EPA formula. From
 31 µg/m³ up the raw sensor value is used, with the EPA formula for a Plantower preset
-and without it for a Palas preset, as in AirGradient's firmware.
+and without it for a Palas preset, as in AirGradient's firmware. Between 25 and 31 the
+result moves gradually from the one to the other. AirGradient's firmware switches at 31,
+which makes PM2.5 jump when the two differ. Both limits apply to the value calculated
+from the particle count.
 
 In dry air the EPA formula adds more near zero than the sensor measured: at 50 %
 humidity it makes 1.4 µg/m³ of a measured 0. Below 30 µg/m³ the result is therefore
