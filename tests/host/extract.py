@@ -15,6 +15,7 @@ import yaml
 S8, PMS, PMST = "sensor_s8", "sensor_pms5003", "sensor_pms5003t"
 SHT, GO, API = "sensor_sht40", "sensor_go_iaqs", "airgradient_api_esp32-c3"
 F = "std::optional<float>"
+AQI = "sensor_pm25_aqi"
 SYNC = "co2_abc_write_period"
 
 # name: (package, id of the nearest enclosing item, text only this lambda has, signature)
@@ -36,7 +37,7 @@ WANTED = {
     "pms_preset": (PMS, "pm_2_5_batch_preset", "float s =", "void %s(std::string x)"),
     "pmst_pm25": (PMST, "pm_2_5", "EPA Formula", f"{F} %s()"),
     "pmst_preset": (PMST, "pm_2_5_batch_preset", "float s =", "void %s(std::string x)"),
-    "pmst_aqi": (PMST, "pm_2_5_aqi", "Hazardous", f"{F} %s()"),
+    "pm_aqi": (AQI, "pm_2_5_aqi", "Hazardous", f"{F} %s()"),
     "pmst_temp": (PMST, "temp", "temp_scale", f"{F} %s(float x)"),
     "pmst_humidity": (PMST, "humidity", "humidity_scale", f"{F} %s(float x)"),
     "sht_temp": (SHT, "temp", "temp_scale", f"{F} %s(float x)"),
@@ -71,7 +72,7 @@ OPTIONS = [
 LAST = [
     (PMS, "pm_2_5"),
     (PMST, "pm_2_5"),
-    (PMST, "pm_2_5_aqi"),
+    (AQI, "pm_2_5_aqi"),
     (PMST, "temp"),
     (PMST, "humidity"),
     (SHT, "temp"),
@@ -157,6 +158,11 @@ def main():
         filters = item.get("filters", [])
         if len(filters) != (0 if "lambda" in item else 1):
             sys.exit(f"extract.py: {pkg}.yaml {ident} has a filter that is not tested")
+    for pkg in (PMS, PMST):
+        if entity(pkg, "pm_2_5", "id").get("on_value") != [
+            {"component.update": "pm_2_5_aqi"}
+        ]:
+            sys.exit(f"extract.py: {pkg}.yaml pm_2_5 does not update the AQI")
     for pkg, ident in INPUTS:
         for item in entity(pkg, ident, "id").get("filters", []):
             if set(item) != {"throttle_average"}:

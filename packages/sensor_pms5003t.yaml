@@ -146,40 +146,8 @@ sensor:
       }
       // EPA formula can go negative at high humidity + low PM; clamp to physical floor.
       return result < 0.0 ? 0.0 : result;
-  - platform: template
-    name: "PM2.5 AQI"
-    id: pm_2_5_aqi
-    device_class: aqi
-    # Derived from the corrected PM2.5; follow the same 60s publish cadence.
-    update_interval: $pm_publish_interval
-    icon: "mdi:air-filter"
-    accuracy_decimals: 0
-    web_server:
-      sorting_group_id: grp_sensors
-    lambda: |-
-      // 2024 update from EPA https://www.epa.gov/system/files/documents/2024-02/pm-naaqs-air-quality-index-fact-sheet.pdf
-      // https://en.wikipedia.org/wiki/Air_quality_index#Computing_the_AQI
-      if (isnan(id(pm_2_5).state)) return NAN;
-      // EPA drops the decimals after the first, so that no value falls between two bands.
-      // The 0.001 keeps a calculated value that ends just below a tenth (35.49999) on that tenth.
-      const float pm = floorf(id(pm_2_5).state * 10.0f + 0.001f) / 10.0f;
-      // Compare as float: 35.4f is just above the double 35.4 and would land in the next band.
-      if (pm <= 9.0f) {
-      return((50.0 - 0.0) / (9.0 - 0.0) * (pm - 0.0) + 0.0);
-      } else if (pm <= 35.4f) {
-      return((100.0 - 51.0) / (35.4 - 9.1) * (pm - 9.1) + 51.0);
-      } else if (pm <= 55.4f) {
-      return((150.0 - 101.0) / (55.4 - 35.5) * (pm - 35.5) + 101.0);
-      } else if (pm <= 125.4f) {
-      return((200.0 - 151.0) / (125.4 - 55.5) * (pm - 55.5) + 151.0);
-      } else if (pm <= 225.4f) {
-      return((300.0 - 201.0) / (225.4 - 125.5) * (pm - 125.5) + 201.0);
-      } else if (pm <= 325.4f) {
-      // 2024 EPA update: one Hazardous band, 225.5–325.4 µg/m³ → AQI 301–500
-      return((500.0 - 301.0) / (325.4 - 225.5) * (pm - 225.5) + 301.0);
-      } else {
-      return(500);
-      }
+    on_value:
+      - component.update: pm_2_5_aqi
   - platform: copy
     source_id: temp_raw
     name: "Temperature"
@@ -368,3 +336,5 @@ button:
       - number.set:
           id: humidity_offset
           value: 0.0
+packages:
+  pm_2_5_aqi: !include sensor_pm25_aqi.yaml

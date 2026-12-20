@@ -1,0 +1,43 @@
+# US EPA air quality index (AQI) from the corrected PM2.5. Included by sensor_pms5003.yaml
+# and sensor_pms5003t.yaml, so that every monitor gives the same index for the same PM2.5.
+# ESPHome's own aqi component is not used: it reaches 500 at 500.4 µg/m³, while the EPA
+# rule (40 CFR part 58, appendix G) says 325.4, and it keeps its old value while PM2.5 is
+# unknown. PM10 is not part of this index.
+# Depends on: pm_2_5, which must update this sensor in its on_value.
+---
+sensor:
+  - platform: template
+    name: "PM2.5 AQI"
+    id: pm_2_5_aqi
+    device_class: aqi
+    # pm_2_5 updates this sensor, so that the two always belong together.
+    update_interval: never
+    icon: "mdi:air-filter"
+    accuracy_decimals: 0
+    state_class: measurement
+    web_server:
+      sorting_group_id: grp_sensors
+    lambda: |-
+      // 2024 update from EPA https://www.epa.gov/system/files/documents/2024-02/pm-naaqs-air-quality-index-fact-sheet.pdf
+      // https://en.wikipedia.org/wiki/Air_quality_index#Computing_the_AQI
+      if (isnan(id(pm_2_5).state)) return NAN;
+      // EPA drops the decimals after the first, so that no value falls between two bands.
+      // The 0.001 keeps a calculated value that ends just below a tenth (35.49999) on that tenth.
+      const float pm = floorf(id(pm_2_5).state * 10.0f + 0.001f) / 10.0f;
+      // The rule rounds the index to a whole number.
+      // Compare as float: 35.4f is just above the double 35.4 and would land in the next band.
+      if (pm <= 9.0f) {
+      return round((50.0 - 0.0) / (9.0 - 0.0) * (pm - 0.0) + 0.0);
+      } else if (pm <= 35.4f) {
+      return round((100.0 - 51.0) / (35.4 - 9.1) * (pm - 9.1) + 51.0);
+      } else if (pm <= 55.4f) {
+      return round((150.0 - 101.0) / (55.4 - 35.5) * (pm - 35.5) + 101.0);
+      } else if (pm <= 125.4f) {
+      return round((200.0 - 151.0) / (125.4 - 55.5) * (pm - 55.5) + 151.0);
+      } else if (pm <= 225.4f) {
+      return round((300.0 - 201.0) / (225.4 - 125.5) * (pm - 125.5) + 201.0);
+      } else {
+      // 2024 EPA update: one Hazardous band, 225.5–325.4 µg/m³ → AQI 301–500. Above it
+      // the rule continues the same line.
+      return round((500.0 - 301.0) / (325.4 - 225.5) * (pm - 225.5) + 301.0);
+      }

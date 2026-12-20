@@ -18,6 +18,7 @@ environment, conventions, and the process for common contribution types.
 │   ├── display_sh1106_multi_page.yaml     # multi-page OLED with per-page HA switches
 │   ├── sensor_pms5003.yaml                # PM2.5 (PMS5003, with EPA / batch correction)
 │   ├── sensor_pms5003t.yaml               # PM2.5 + temp/humidity variant (PMS5003T)
+│   ├── sensor_pm25_aqi.yaml               # US AQI, included by both PM2.5 packages
 │   ├── sensor_s8.yaml                     # CO2 (SenseAir S8)
 │   ├── sensor_sgp41.yaml                  # VOC + NOx (SGP41)
 │   ├── sensor_sht40.yaml                  # Temperature + humidity (SHT40)
@@ -107,7 +108,7 @@ Within every device YAML and package, follow this top-level key order:
 12. Component sections (`sensor`, `binary_sensor`, `button`, `number`, `select`,
     `switch`, `light`, …)
 13. `script` / `interval` / `globals`
-14. `packages` (device YAMLs only)
+14. `packages` (device YAMLs, and a package that includes another one)
 
 Within a component list, sort entities by their `id` or `name` alphabetically where the
 ordering has no semantic meaning.
