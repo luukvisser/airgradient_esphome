@@ -46,11 +46,12 @@ turn **Bluetooth** off. The background:
   can upload firmware. With it off, the **Firmware Update** entity still works. Details
   in [`switch_network_services.yaml`](../packages.md#switch_network_servicesyaml).
 - **Verified HTTPS.** Cloud uploads and firmware update checks only trust the roots in
-  [`packages/certs/ca_bundle.pem`](../packages/certs/ca_bundle.pem): AirGradient's own
-  root CA (pinned, like AirGradient's firmware) and the public roots GitHub Pages uses,
-  so a device on your network cannot impersonate either server with an ordinary
-  certificate. One trust list serves both hosts, so AirGradient's CA is also trusted for
-  the update host. A weekly CI check confirms both hosts still chain to the bundle.
+  [`packages/certs/airgradient-ca-bundle.pem`](../packages/certs/airgradient-ca-bundle.pem):
+  AirGradient's own root CA (pinned, like AirGradient's firmware) and the public roots
+  GitHub Pages uses, so a device on your network cannot impersonate either server with
+  an ordinary certificate. One trust list serves both hosts, so AirGradient's CA is also
+  trusted for the update host. A weekly CI check confirms both hosts still chain to the
+  bundle.
 
 ---
 

@@ -37,7 +37,7 @@ environment, conventions, and the process for common contribution types.
 │   ├── time_homeassistant.yaml            # time for the clock page
 │   ├── update_check_interval.yaml         # how often to look for new firmware
 │   ├── wifi_power_save.yaml               # Wi-Fi power-save select
-│   └── certs/ca_bundle.pem                # trusted roots for HTTPS
+│   └── certs/airgradient-ca-bundle.pem                # trusted roots for HTTPS
 ├── docs/
 │   ├── led.md                      # LED indicator reference
 │   ├── display.md                  # Display pages reference
