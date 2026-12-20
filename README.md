@@ -348,10 +348,10 @@ The three firmwares treat the bar very differently:
 
 **Value at which the bar is fully lit / reaches its top (purple) colour:**
 
-| Metric | AirGradient (stock)                      | MallocArray                            | This repo                                     |
-| ------ | ---------------------------------------- | -------------------------------------- | --------------------------------------------- |
-| CO₂    | fills; fully lit in top band ≳ 2000 ppm  | always all lit — purple at ≥ 4000 ppm  | all 11 lit at **≥ 1500 ppm** (100 ppm/LED)    |
-| PM2.5  | fills; fully lit in top band ≳ 125 µg/m³ | always all lit — purple at ≥ 201 µg/m³ | all 11 lit at **≥ 25 µg/m³** (~2.3 µg/m³/LED) |
+| Metric | AirGradient (stock)                      | MallocArray                            | This repo                                    |
+| ------ | ---------------------------------------- | -------------------------------------- | -------------------------------------------- |
+| CO₂    | fills; fully lit in top band ≳ 2000 ppm  | always all lit — purple at ≥ 4000 ppm  | all 11 lit at **≥ 1500 ppm** (100 ppm/LED)   |
+| PM2.5  | fills; fully lit in top band ≳ 125 µg/m³ | always all lit — purple at ≥ 201 µg/m³ | all 11 lit at **≥ 25 µg/m³** (2.5 µg/m³/LED) |
 
 **CO₂ colour scale (ppm):**
 
