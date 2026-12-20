@@ -77,6 +77,10 @@ There are three common choices of firmware for these monitors:
 All three can work without the AirGradient cloud, and all three can send your readings
 to the AirGradient dashboard.
 
+The AirGradient app still works with this firmware: with **Upload to AirGradient
+Dashboard** switched on, it shows your readings. You cannot edit the monitor's settings
+from within the app — those are changed in Home Assistant or on the monitor's web page.
+
 **Another firmware may suit you better:**
 
 - **AirGradient's own**, if you want MQTT without editing YAML, AirGradient's app and
@@ -107,9 +111,9 @@ The [full comparison](docs/comparison.md) goes through every setting and sensor.
 
 ### Settings in Home Assistant
 
-| LED mode                                                                             | Display page                                                                              | Color for your notifications                                                             |
-| ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| ![The LED Mode menu with eleven modes](docs/images/home-assistant/menu-led-mode.png) | ![The Display Page menu with ten pages](docs/images/home-assistant/menu-display-page.png) | ![Color wheel for the Left LED Notification Color](docs/images/home-assistant/color.png) |
+| Sensors                                                                                         | All settings                                                                                                     | Diagnostic                                                                                                          |
+| ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| ![List of 12 sensors, from Carbon Dioxide to VOC index](docs/images/home-assistant/sensors.png) | ![The Configuration list with all settings of the AirGradient ONE](docs/images/home-assistant/configuration.png) | ![The Diagnostic list, with the firmware update and the restart buttons](docs/images/home-assistant/diagnostic.png) |
 
 A simulated AirGradient ONE. [All sensors and settings](docs/home-assistant.md)
 
