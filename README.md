@@ -216,8 +216,8 @@ Everything below repeats these in context alongside the stock-firmware equivalen
 | Feature                                   | AirGradient (stock)                    | MallocArray                                                  | This repo                                                                                                                   |
 | ----------------------------------------- | -------------------------------------- | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
 | PM measurement standard (µg/m³ vs US AQI) | 📱🔧 `pmStandard`                      | ➖                                                           | ➖                                                                                                                          |
-| PM2.5 EPA 2021 correction                 | 📱🔧 `corrections.pm02=epa_2021`       | ✅ applied                                                   | ✅ applied                                                                                                                  |
-| PM2.5 batch-specific (SLR) correction     | 📱🔧 `corrections.pm02=slr_*`          | ⚙️ `pm_2_5_scaling_factor` def 1 / `pm_2_5_intercept` def 0  | ✅ select: None / 10 PMS5003 presets (ONE) · None / 6 PMS5003T presets (Open Air); def None                                 |
+| PM2.5 EPA 2021 correction                 | 📱🔧 `corrections.pm02=epa_2021`       | ✅ applied                                                   | ✅ applied, except with a Palas batch preset (see below)                                                                    |
+| PM2.5 batch-specific (SLR) correction     | 📱🔧 `corrections.pm02=slr_*`          | ⚙️ `pm_2_5_scaling_factor` def 1 / `pm_2_5_intercept` def 0  | ✅ select: None / 12 PMS5003 presets (ONE) · None / 7 PMS5003T presets (Open Air); def None                                 |
 | PM2.5 custom scaling factor               | 📱🔧 `corrections.pm02.slr`            | ⚙️ `pm_2_5_scaling_factor`, def 1 (= 1.0×)                   | ✅ number ×100: 0.001–200, def 100 (= 1.0×)                                                                                 |
 | PM2.5 custom intercept                    | 📱🔧 `corrections.pm02.slr`            | ⚙️ `pm_2_5_intercept`, def 0                                 | ✅ number: −10 … 10, def 0                                                                                                  |
 | PM update / publish interval              | ⚙️ (fixed)                             | ⚙️ `pm_update_interval` 30 s (2 min w/ extended-life pkg)    | ⚙️ `pm_update_interval` 30 s / `pm_publish_interval` 60 s                                                                   |
@@ -236,52 +236,77 @@ Everything below repeats these in context alongside the stock-firmware equivalen
 #### PM2.5 batch calibration presets
 
 AirGradient publishes SLR scaling factors for specific Plantower manufacturing batches
-(the factor multiplies the PM0.3 particle count for readings below 31 µg/m³, with EPA
-2021 layered on top). This repo bakes them into a runtime **Batch Preset** select — one
-per sensor, since the two devices ship different Plantower modules:
+(the factor multiplies the PM0.3 particle count for readings below 31 µg/m³). A
+**Plantower** factor needs the EPA 2021 formula on top; a **Palas** factor already
+matches a reference instrument, so the presets that use one skip the EPA formula. From
+31 µg/m³ up the raw sensor value is used, with the EPA formula for a Plantower preset
+and without it for a Palas preset, as in AirGradient's firmware.
+
+In dry air the EPA formula adds more near zero than the sensor measured: at 50 %
+humidity it makes 1.4 µg/m³ of a measured 0. Below 30 µg/m³ the result is therefore
+never higher than the measured value, so PM2.5 runs down to 0 without a jump. At 50 %
+humidity this makes a difference below 3 µg/m³, in drier air up to 12 µg/m³, and none
+from 67 % up. This is the sensor's raw humidity, which on the Open Air is lower than the
+humidity it shows: 34 % raw is shown as 50 %. AirGradient's firmware does this
+differently: it reads 0 at a measured 0, and jumps to the full formula above it.
+
+This repo bakes the factors into a runtime **Batch Preset** select — one per sensor,
+since the two devices ship different Plantower modules:
 
 - **AirGradient ONE** uses the **PMS5003** → _PMS5003 PM2.5 Batch Preset_
 - **AirGradient Open Air** uses the **PMS5003T** (the variant that also reports
   temperature and humidity) → _PMS5003T PM2.5 Batch Preset_
 
 Stock AirGradient applies these from the server `corrections.pm02` document; MallocArray
-has no batch list — you enter the scaling factor by hand as a substitution.
+has no batch list — you enter the scaling factor by hand as a substitution. It always
+applies the EPA formula, so a Palas factor entered there is corrected twice.
 
-**PMS5003 — AirGradient ONE** (10 presets)
+For two batches AirGradient lists a Palas factor as well, and prefers it: 0.014 for
+`PMS5003_20250530` and 0.018 for `PMS5003T_20250208`. The presets here keep the
+Plantower factor with the EPA formula.
 
-| Batch (PMS5003)    | Scaling factor | AirGradient (stock)             | MallocArray      | This repo |
-| ------------------ | -------------- | ------------------------------- | ---------------- | --------- |
-| `PMS5003_20231030` | 0.02838        | ✅ `slr_PMS5003_20231030`       | ⚙️ enter by hand | ✅ preset |
-| `PMS5003_20231218` | 0.03525        | ✅ `slr_PMS5003_20231218`       | ⚙️ enter by hand | ✅ preset |
-| `PMS5003_20240104` | 0.02896        | ✅ `slr_PMS5003_20240104`       | ⚙️ enter by hand | ✅ preset |
-| `PMS5003_20240826` | 0.03863        | ✅ dashboard SLR (undocumented) | ⚙️ enter by hand | ✅ preset |
-| `PMS5003_20250116` | 0.02983        | ✅ dashboard SLR (undocumented) | ⚙️ enter by hand | ✅ preset |
-| `PMS5003_20250530` | 0.02411        | ✅ dashboard SLR (undocumented) | ⚙️ enter by hand | ✅ preset |
-| `PMS5003_20250720` | 0.004629       | ✅ dashboard SLR (undocumented) | ⚙️ enter by hand | ✅ preset |
-| `PMS5003_20251218` | 0.016522       | ✅ dashboard SLR (undocumented) | ⚙️ enter by hand | ✅ preset |
-| `PMS5003_20260225` | 0.004341       | ✅ dashboard SLR (undocumented) | ⚙️ enter by hand | ✅ preset |
-| `PMS5003_20260410` | 0.005152       | ✅ dashboard SLR (undocumented) | ⚙️ enter by hand | ✅ preset |
+**PMS5003 — AirGradient ONE** (12 presets)
 
-**PMS5003T — AirGradient Open Air** (6 presets)
+| Batch (PMS5003)    | Scaling factor | Reference       | AirGradient (stock)             | MallocArray      | This repo |
+| ------------------ | -------------- | --------------- | ------------------------------- | ---------------- | --------- |
+| `PMS5003_20231030` | 0.02838        | Plantower + EPA | ✅ `slr_PMS5003_20231030`       | ⚙️ enter by hand | ✅ preset |
+| `PMS5003_20231218` | 0.03525        | Plantower + EPA | ✅ `slr_PMS5003_20231218`       | ⚙️ enter by hand | ✅ preset |
+| `PMS5003_20240104` | 0.02896        | Plantower + EPA | ✅ `slr_PMS5003_20240104`       | ⚙️ enter by hand | ✅ preset |
+| `PMS5003_20240826` | 0.03863        | Plantower + EPA | ✅ dashboard SLR (undocumented) | ⚙️ enter by hand | ✅ preset |
+| `PMS5003_20250116` | 0.02983        | Plantower + EPA | ✅ dashboard SLR (undocumented) | ⚙️ enter by hand | ✅ preset |
+| `PMS5003_20250530` | 0.02411        | Plantower + EPA | ✅ dashboard SLR (undocumented) | ⚙️ enter by hand | ✅ preset |
+| `PMS5003_20250720` | 0.004629       | Palas, no EPA   | ✅ dashboard SLR (undocumented) | ⚙️ enter by hand | ✅ preset |
+| `PMS5003_20251218` | 0.016522       | Palas, no EPA   | ✅ dashboard SLR (undocumented) | ⚙️ enter by hand | ✅ preset |
+| `PMS5003_20260225` | 0.004341       | Palas, no EPA   | ✅ dashboard SLR (undocumented) | ⚙️ enter by hand | ✅ preset |
+| `PMS5003_20260410` | 0.005152       | Palas, no EPA   | ✅ dashboard SLR (undocumented) | ⚙️ enter by hand | ✅ preset |
+| `PMS5003_20260108` | 0.014934       | Palas, no EPA   | not checked                     | ⚙️ enter by hand | ✅ preset |
+| `PMS5003_20260617` | 0.00508        | Palas, no EPA   | not checked                     | ⚙️ enter by hand | ✅ preset |
 
-| Batch (PMS5003T)    | Scaling factor | AirGradient (stock)             | MallocArray      | This repo |
-| ------------------- | -------------- | ------------------------------- | ---------------- | --------- |
-| `PMS5003T_20240417` | 0.02799        | ✅ dashboard SLR (undocumented) | ⚙️ enter by hand | ✅ preset |
-| `PMS5003T_20240518` | 0.03394        | ✅ dashboard SLR (undocumented) | ⚙️ enter by hand | ✅ preset |
-| `PMS5003T_20240921` | 0.03343        | ✅ dashboard SLR (undocumented) | ⚙️ enter by hand | ✅ preset |
-| `PMS5003T_20241222` | 0.02080        | ✅ dashboard SLR (undocumented) | ⚙️ enter by hand | ✅ preset |
-| `PMS5003T_20250208` | 0.02719        | ✅ dashboard SLR (undocumented) | ⚙️ enter by hand | ✅ preset |
-| `PMS5003T_20260408` | 0.003964       | ✅ dashboard SLR (undocumented) | ⚙️ enter by hand | ✅ preset |
+**PMS5003T — AirGradient Open Air** (7 presets)
+
+| Batch (PMS5003T)    | Scaling factor | Reference       | AirGradient (stock)             | MallocArray      | This repo |
+| ------------------- | -------------- | --------------- | ------------------------------- | ---------------- | --------- |
+| `PMS5003T_20240417` | 0.02799        | Plantower + EPA | ✅ dashboard SLR (undocumented) | ⚙️ enter by hand | ✅ preset |
+| `PMS5003T_20240518` | 0.03394        | Plantower + EPA | ✅ dashboard SLR (undocumented) | ⚙️ enter by hand | ✅ preset |
+| `PMS5003T_20240921` | 0.03343        | Plantower + EPA | ✅ dashboard SLR (undocumented) | ⚙️ enter by hand | ✅ preset |
+| `PMS5003T_20241222` | 0.02080        | Plantower + EPA | ✅ dashboard SLR (undocumented) | ⚙️ enter by hand | ✅ preset |
+| `PMS5003T_20250208` | 0.02719        | Plantower + EPA | ✅ dashboard SLR (undocumented) | ⚙️ enter by hand | ✅ preset |
+| `PMS5003T_20260408` | 0.003964       | Palas, no EPA   | ✅ dashboard SLR (undocumented) | ⚙️ enter by hand | ✅ preset |
+| `PMS5003T_20260923` | 0.00449        | Palas, no EPA   | not checked                     | ⚙️ enter by hand | ✅ preset |
 
 > Stock AirGradient's `local-server.md` only documents the first three
-> `slr_PMS5003_<date>` identifiers; every later batch — and the whole PMS5003T list — is
-> applied as a dashboard/server scaling-factor correction. This repo stores each factor
-> ×100 internally (e.g. `2.838` → 0.02838) so the web UI keeps all significant digits,
-> and also allows a fully manual **Intercept** + **Scaling Factor**. Selecting **None
-> (manual)** resets the factor to 1.0 and the intercept to 0, which disables batch
-> correction and leaves the EPA 2021 curve on raw PM2.5.
+> `slr_PMS5003_<date>` identifiers; the later batches — and the whole PMS5003T list —
+> are applied as a dashboard/server scaling-factor correction. Whether the dashboard
+> offers the three marked "not checked" is unknown; their factors are in AirGradient's
+> table. This repo stores each factor ×100 internally (e.g. `2.838` → 0.02838), of which
+> the web UI shows three decimals, and also allows a fully manual **Intercept** +
+> **Scaling Factor**. Selecting **None (manual)** resets the factor to 1.0 and the
+> intercept to 0, which disables batch correction and leaves the EPA 2021 curve on raw
+> PM2.5. A factor or intercept typed by hand gets the EPA formula, also while a Palas
+> preset is selected, unless it is that preset's own factor (also rounded to three
+> decimals) with intercept 0. So type a Plantower factor, never a Palas one.
 
-> **Batch list last updated: 2026-07-05.** These tables mirror
+> **Batch list last updated: 2026-12-19.** These tables mirror
 > [`packages/sensor_pms5003.yaml`](packages/sensor_pms5003.yaml) and
 > [`packages/sensor_pms5003t.yaml`](packages/sensor_pms5003t.yaml), which are the source
 > of truth. Check AirGradient's

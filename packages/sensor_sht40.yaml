@@ -41,7 +41,8 @@ sensor:
     state_class: measurement
     # https://www.airgradient.com/documentation/correction-algorithms/
     filters:
-      - lambda: return x * id(humidity_scale).state + id(humidity_offset).state;
+      - lambda: |-
+          return std::clamp(x * id(humidity_scale).state + id(humidity_offset).state, 0.0f, 100.0f);
     web_server:
       sorting_group_id: grp_sensors
 number:
