@@ -59,5 +59,8 @@ http_request:
   # ESPHome has one http_request component, so one trust list serves both
   # hosts: AirGradient's CA is also trusted for the update host.
   verify_ssl: true
-  # Relative to the device YAML (repository root).
-  ca_certificate_path: packages/certs/ca_bundle.pem
+  # ESPHome looks for this relative to the main configuration directory
+  # first, then next to this file. That second lookup finds the bundle both
+  # in a local build and when this package is imported remotely into a
+  # user's own configuration.
+  ca_certificate_path: certs/ca_bundle.pem
