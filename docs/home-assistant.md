@@ -9,7 +9,10 @@ next restart.
 The pictures show a simulated monitor with example readings and the default settings
 (only the color window shows another color). A real one has the last part of its MAC
 address behind the name. An Open Air has no display and LED bar, so it does not have
-their settings, and some of its other settings have a different name.
+their settings, and some of its other settings have a different name. The Open Air with
+two particle sensors (O-1PPT) has no CO₂ sensor either, and shows each particle sensor
+separately as well as their average
+([how](pm25.md#two-particle-sensors-open-air-o-1ppt)).
 
 ## Sensors
 

@@ -3,7 +3,8 @@
 This repository uses ESPHome's
 [packages](https://esphome.io/guides/configuration-types.html#packages) feature. Each
 file under `packages/` is a self-contained unit of configuration. The device YAML
-(`airgradient-one.yaml` or `airgradient-open-air.yaml`) composes them via `!include`.
+(`airgradient-one.yaml`, `airgradient-open-air.yaml` or
+`airgradient-open-air-o-1ppt.yaml`) composes them via `!include`.
 
 Most packages expose **substitutions** so you can override defaults in your device YAML
 without editing the package itself.
@@ -26,7 +27,7 @@ three hardware buses used by the AirGradient ONE:
 ### `watchdog.yaml`
 
 Pulses a hardware watchdog pin every 2.5 minutes. If the pulse is missed for ~5 minutes
-the watchdog IC resets the ESP. Installed on AirGradient ONE and Open Air.
+the watchdog IC resets the ESP. Installed on AirGradient ONE, Open Air and the O-1PPT.
 
 ### `diagnostic_esp32.yaml`
 
@@ -136,10 +137,9 @@ id `wifi_client`.
 
 ### `config_button.yaml`
 
-Wires the physical button (GPIO9, strapping pin) to three gestures:
+Wires the physical button (GPIO9, strapping pin) to two gestures (three with
+`config_button_co2.yaml`, below):
 
-- **Hold 1–5 s, then release** — initiate SenseAir S8 CO2 manual baseline calibration
-  (position the device outdoors or near an open window for 5+ minutes first).
 - **Hold ~8 s** — factory reset (wipes preferences and restarts); a warning is logged at
   2 s so the hold can be released to cancel.
 - **Double-click** — check for a firmware update and install it if a newer version is
@@ -149,6 +149,14 @@ Wires the physical button (GPIO9, strapping pin) to three gestures:
 A short single tap performs no action. The temperature display unit (°C / °F) is changed
 with the **Display Temperature Unit** select in Home Assistant / the web UI, not the
 button.
+
+### `config_button_co2.yaml`
+
+Adds the third gesture to the config button, for monitors with a SenseAir S8: **hold 1–5
+s, then release** starts the CO₂ manual baseline calibration (position the device
+outdoors or near an open window for 5+ minutes first). Included next to
+`config_button.yaml` by the ONE and the Open Air; the O-1PPT has no CO₂ sensor and
+leaves it out.
 
 ---
 
@@ -194,6 +202,32 @@ Same 30 s / 60 s readout cadence and calibration controls as `sensor_pms5003.yam
 
 Used on the AirGradient Open Air in place of `sensor_pms5003.yaml` +
 `sensor_sht40.yaml`.
+
+### `sensor_pms5003t_2.yaml`
+
+The second Plantower PMS5003T of the dual-PM Open Air (O-1PPT). It sits on the UART the
+other Open Air has for its CO₂ sensor (GPIO0/1, id `senseair_co2_uart`) and has the same
+outputs as `sensor_pms5003t.yaml` with `_2` after the id and "(2)" in the name. It uses
+the first sensor's PM2.5 settings (**Batch Preset**, **Scaling Factor**, **Intercept**)
+and the same intervals; temperature and humidity have their own scale and offset numbers
+and reset buttons, named **PMS5003T (2) …**. The pmsx003 component never publishes NaN,
+so every output turns to NaN after `pm_dead_after` (150 s) without a new value: a sensor
+that falls silent drops out of the averages (with the averaging before it, after 2.5 to
+5.5 minutes). Keep `pm_dead_after` at least 2.5 times `pm_update_interval` and
+`pm_publish_interval`. Used together with `sensor_pms5003t.yaml`; the device renames the
+entities of sensor 1 to "(1)" and gives them the same timeout.
+
+### `sensor_pm25_dual_avg.yaml`
+
+The average of the two PMS5003T sensors: PM1.0, PM2.5 (the corrected values), PM10.0,
+temperature and humidity, with the plain names. When one sensor does not report, the
+other one's value is used; a sensor that has sent nothing for 2.5 to 5.5 minutes
+(`pm_dead_after` plus the averaging) counts as not reporting. The averages are templates
+that run every `pm_publish_interval`, so the PM2.5 average (which follows the PM2.5
+template, itself a template) can show a sensor's new averaged value up to two minutes
+late. The names are the plain ones of `sensor_pms5003t.yaml`, so a device must rename
+sensor 1's entities. Automations should follow these. Used by the O-1PPT, which also
+points the **PM2.5 AQI** and the SGP41's compensation at the averages.
 
 ### `sensor_pm25_aqi.yaml`
 
@@ -265,7 +299,8 @@ Reports CO2 concentration. Exposes controls for:
 ### `sensor_sgp41.yaml`
 
 Sensirion SGP41 MOX sensor. Reports VOC index (0–500) and NOx index (0–500) using
-Sensirion's gas index algorithm with temperature/humidity compensation from the SHT40.
+Sensirion's gas index algorithm with temperature/humidity compensation from the SHT40
+(or the PMS5003T; the O-1PPT uses the average of its two).
 
 The algorithm learning-time offsets are exposed as selects (separate VOC and NOx
 controls), configured in **days**: 0.5, 1, 7, 14, or 30 (default 1). Internally each
@@ -443,6 +478,16 @@ disabled without reflashing.
 
 Requires the device's MAC-based serial number to be registered in the AirGradient
 account.
+
+### `airgradient_api_dual_pm.yaml`
+
+The upload of the dual-PM Open Air, in the shape AirGradient's own firmware sends for
+it, with a subset of its fields (no setpoints, other particle counts or sensor firmware
+versions, and no range checks beyond leaving out unknown values): the mean of the two
+sensors' raw values for PM, temperature and humidity, and each sensor's own values under
+`channels` (`1` is the sensor on GPIO20/21, `2` the one on GPIO0/1). A sensor that does
+not report is left out, and there is no CO₂ value. It replaces only the payload of
+`airgradient_api_esp32-c3.yaml`; the upload itself is the same.
 
 ### `time_homeassistant.yaml`
 

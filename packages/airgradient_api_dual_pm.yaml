@@ -1,0 +1,69 @@
+# Upload payload of the dual-PM Open Air (O-1PPT), in the shape of AirGradient's own
+# firmware for it: the top-level PM, temperature and humidity values are the mean of the two
+# sensors' raw values, and "channels" holds each sensor's own raw values ("1" = the PMS5003T
+# on GPIO20/21, "2" = the one on GPIO0/1). A sensor that is not reporting is left out of
+# "channels", and the top level then has the other one's value. No rco2: this monitor has no
+# CO2 sensor.
+# Replaces the lambda of ag_payload in airgradient_api_esp32-c3.yaml, which a device includes
+# as well; the upload script around it is shared.
+# Depends on: ag_payload (airgradient_api_esp32-c3.yaml), the raw values of both PMS5003T
+#             (sensor_pms5003t.yaml, sensor_pms5003t_2.yaml), wifi_dbm, voc, nox, boot_count.
+---
+text_sensor:
+  - id: !extend ag_payload
+    # All PM, temperature and humidity values are decimals, as AirGradient's firmware sends
+    # them: a mean of two whole numbers, or a sensor's average over its publish interval, can
+    # end in .5. NaN values are left out (the API rejects "nan").
+    lambda: |-
+      // The mean of two values; one NaN gives the other one, both NaN gives NaN.
+      const auto mean = [](float a, float b) {
+        if (isnan(a)) return b;
+        if (isnan(b)) return a;
+        return (a + b) / 2.0f;
+      };
+      std::string j = "{";
+      j += "\"wifi\":" + to_string(isnan(id(wifi_dbm).state) ? -50 : (int)id(wifi_dbm).state);
+      const float pm01 = mean(id(pm_1_0).state, id(pm_1_0_2).state);
+      const float pm02 = mean(id(pm_2_5_raw).state, id(pm_2_5_raw_2).state);
+      const float pm10 = mean(id(pm_10_0).state, id(pm_10_0_2).state);
+      const float pm003 = mean(id(pm_0_3um).state, id(pm_0_3um_2).state);
+      const float atmp = mean(id(temp_raw).state, id(temp_raw_2).state);
+      const float rhum = mean(id(humidity_raw).state, id(humidity_raw_2).state);
+      if (!isnan(pm01)) j += ",\"pm01\":" + to_string(pm01);
+      if (!isnan(pm02)) j += ",\"pm02\":" + to_string(pm02);
+      if (!isnan(pm10)) j += ",\"pm10\":" + to_string(pm10);
+      if (!isnan(pm003)) j += ",\"pm003Count\":" + to_string(pm003);
+      if (!isnan(atmp)) j += ",\"atmp\":" + to_string(atmp);
+      if (!isnan(rhum)) j += ",\"rhum\":" + to_string(rhum);
+      // One object per sensor that has at least one value.
+      std::string channels;
+      const auto channel = [&](const char *key, float c01, float c02, float c10, float c003,
+                               float ctemp, float chum) {
+        std::string c;
+        const auto add = [&](const char *name, float v) {
+          if (isnan(v)) return;
+          c += (c.empty() ? "" : ",");
+          c += std::string("\"") + name + "\":" + to_string(v);
+        };
+        add("pm01", c01);
+        add("pm02", c02);
+        add("pm10", c10);
+        add("pm003Count", c003);
+        add("atmp", ctemp);
+        add("rhum", chum);
+        if (c.empty()) return;
+        channels += (channels.empty() ? "" : ",");
+        channels += std::string("\"") + key + "\":{" + c + "}";
+      };
+      channel("1", id(pm_1_0).state, id(pm_2_5_raw).state, id(pm_10_0).state,
+              id(pm_0_3um).state, id(temp_raw).state, id(humidity_raw).state);
+      channel("2", id(pm_1_0_2).state, id(pm_2_5_raw_2).state, id(pm_10_0_2).state,
+              id(pm_0_3um_2).state, id(temp_raw_2).state, id(humidity_raw_2).state);
+      if (!channels.empty()) j += ",\"channels\":{" + channels + "}";
+      if (!isnan(id(voc).state)) j += ",\"tvocIndex\":" + to_string((int)id(voc).state);
+      if (!isnan(id(nox).state)) j += ",\"noxIndex\":" + to_string((int)id(nox).state);
+      j += ",\"boot\":" + to_string(id(boot_count));
+      j += ",\"resetReason\":" + to_string((int)esp_reset_reason());
+      j += ",\"freeHeap\":" + to_string((int)heap_caps_get_free_size(MALLOC_CAP_8BIT));
+      j += "}";
+      return j;

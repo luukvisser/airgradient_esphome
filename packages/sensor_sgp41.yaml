@@ -1,6 +1,7 @@
 # Sensirion SGP41 MOX sensor — VOC index and NOx index (0–500 scale).
 # Uses on-chip algorithm with SHT40 temp/humidity compensation. Configurable learning time offsets.
-# Depends on: I2C bus (from board package), temp + humidity sensors (from sensor_sht40 package).
+# Depends on: I2C bus (from board package), temp + humidity sensors (from sensor_sht40 or
+# sensor_pms5003t package; a device can !extend compensation to point at other ones).
 ---
 esphome:
   on_boot:

@@ -5,11 +5,11 @@ likely to choose between. The short version is in the
 [README](../README.md#what-is-different). The columns are pinned to fixed versions, so
 it is clear what is compared:
 
-| Column                  | Project                                                                                                                                  | Version compared                                        |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| **AirGradient (stock)** | [Open-Air-Foundation/firmware-one-openair](https://github.com/Open-Air-Foundation/firmware-one-openair) (formerly airgradienthq/arduino) | `3.7.0` source (commit d89e4c8)                         |
-| **MallocArray**         | [MallocArray/airgradient_esphome](https://github.com/MallocArray/airgradient_esphome)                                                    | `5.3.8`                                                 |
-| **This repo**           | [luukvisser/airgradient_esphome](https://github.com/luukvisser/airgradient_esphome)                                                      | `airgradient-one/v2.1.2`, `airgradient-open-air/v2.1.2` |
+| Column                  | Project                                                                                                                                  | Version compared                                                                              |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| **AirGradient (stock)** | [Open-Air-Foundation/firmware-one-openair](https://github.com/Open-Air-Foundation/firmware-one-openair) (formerly airgradienthq/arduino) | `3.7.0` source (commit d89e4c8)                                                               |
+| **MallocArray**         | [MallocArray/airgradient_esphome](https://github.com/MallocArray/airgradient_esphome)                                                    | `5.3.8`                                                                                       |
+| **This repo**           | [luukvisser/airgradient_esphome](https://github.com/luukvisser/airgradient_esphome)                                                      | `airgradient-one/v2.1.2`, `airgradient-open-air/v2.1.2`, `airgradient-open-air-o-1ppt/v1.0.0` |
 
 **Legend for how a setting is changed:**
 
@@ -58,7 +58,7 @@ The tables below repeat these next to the stock firmware.
 | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | -------------------------------- | --------- |
 | AirGradient ONE — I-9PSL (indoor, ESP32-C3) | ✅                                                                                                         | ✅                               | ✅        |
 | Open Air — O-1PST (outdoor, ESP32-C3)       | ✅                                                                                                         | ✅                               | ✅        |
-| Open Air — O-1PPT (dual PMS5003T)           | ✅                                                                                                         | ✅ dual-PMS package              | ❌        |
+| Open Air — O-1PPT (dual PMS5003T)           | ✅                                                                                                         | ✅ dual-PMS package              | ✅        |
 | Open Air Max — O-M-1PPST (SPS30)            | ✅ separate firmware ([firmware-openair-max](https://github.com/Open-Air-Foundation/firmware-openair-max)) | ❌                               | ❌        |
 | DIY Pro (indoor kit, D1 Mini / Lolin C3)    | ✅ legacy                                                                                                  | ✅ board package                 | ❌        |
 | DIY Basic (ESP8266)                         | ✅ legacy                                                                                                  | ✅ `airgradient-basic`           | ❌        |

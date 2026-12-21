@@ -14,14 +14,15 @@ top of those.
 
     uvx pre-commit run --all-files              # hooks: whitespace, yamlfmt, prettier, ruff
     esphome config airgradient-one.yaml         # validate a device config
-    esphome config airgradient-open-air.yaml    #   (run both when devices change)
+    esphome config airgradient-open-air.yaml    #   (run all three when devices change)
+    esphome config airgradient-open-air-o-1ppt.yaml
     tests/host/run.sh                           # host tests of the sensor lambdas
     tests/host/selftest.sh                      # checks that run.sh notices mistakes
     scripts/render_previews/run.sh /tmp/preview # redraw display and LED images (Docker)
     scripts/ha_screenshots/run.sh               # retake the Home Assistant pictures (Docker)
 
 Run the hooks and the checks that cover your change before you say it is done. CI runs
-the hooks, `esphome config` for both devices and the host tests.
+the hooks, `esphome config` for every device and the host tests.
 
 ## Rules
 
@@ -36,7 +37,7 @@ the hooks, `esphome config` for both devices and the host tests.
 - **Pictures follow the code.** A display page or LED mode changed: redraw with
   `scripts/render_previews/run.sh`. An entity of the ONE changed: retake with
   `scripts/ha_screenshots/run.sh`. Both need Docker.
-- **Firmware behavior changes** need `esphome config` for both devices, and the host
+- **Firmware behavior changes** need `esphome config` for every device, and the host
   tests when a lambda in `packages/` changed. `tests/host/README.md` lists what the host
   tests do not cover; say so in the pull request.
 - **No secrets, API keys or hardcoded IP addresses** in any tracked file; credential

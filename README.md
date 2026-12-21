@@ -8,6 +8,7 @@ it from your browser and change the settings live, without rebuilding.**
 [![Build firmware](https://github.com/luukvisser/airgradient_esphome/actions/workflows/build-firmware.yml/badge.svg)](https://github.com/luukvisser/airgradient_esphome/actions/workflows/build-firmware.yml)
 [![AirGradient ONE release](https://img.shields.io/github/v/release/luukvisser/airgradient_esphome?filter=airgradient-one%2F*&label=airgradient-one)](https://github.com/luukvisser/airgradient_esphome/releases?q=airgradient-one)
 [![AirGradient Open Air release](https://img.shields.io/github/v/release/luukvisser/airgradient_esphome?filter=airgradient-open-air%2F*&label=airgradient-open-air)](https://github.com/luukvisser/airgradient_esphome/releases?q=airgradient-open-air)
+[![AirGradient Open Air (dual PM) release](https://img.shields.io/github/v/release/luukvisser/airgradient_esphome?filter=airgradient-open-air-o-1ppt%2F*&label=airgradient-open-air-o-1ppt)](https://github.com/luukvisser/airgradient_esphome/releases?q=airgradient-open-air-o-1ppt)
 [![Built with ESPHome](https://img.shields.io/badge/Built_with-ESPHome-blue?logo=esphome)](https://esphome.io)
 [![License: GPL-3.0-only](https://img.shields.io/badge/License-GPL--3.0--only-green.svg)](LICENSE.txt)
 
@@ -75,7 +76,7 @@ There are three common choices of firmware for these monitors:
 | **Home Assistant**  | ESPHome: the monitor sends each new value            | ESPHome: the monitor sends each new value            | [AirGradient integration](https://www.home-assistant.io/integrations/airgradient/): asks every minute |
 | **LED bar (ONE)**   | 11 modes, chosen live                                | 4 layouts, chosen in YAML                            | CO₂, PM2.5, GO IAQS or off                                                                            |
 | **Display (ONE)**   | 10 pages, one of them with a clock; pick one         | Rotates through the pages you switch on              | One screen                                                                                            |
-| **Monitors**        | ONE and Open Air (one particle sensor)               | Also DIY Basic, Pro and Open Air with two PM sensors | All AirGradient monitors, some with their own version                                                 |
+| **Monitors**        | ONE and Open Air, with one or two particle sensors   | Also DIY Basic, Pro and Open Air with two PM sensors | All AirGradient monitors, some with their own version                                                 |
 
 All three can work without the AirGradient cloud, and all three can send your readings
 to the AirGradient dashboard.
@@ -88,8 +89,8 @@ from within the app — those are changed in Home Assistant or on the monitor's 
 
 - **AirGradient's own**, if you want MQTT without editing YAML, AirGradient's app and
   support, or have an Open Air Max.
-- **MallocArray's**, if you have a DIY Basic, a Pro or an Open Air with two PM sensors,
-  want the NowCast AQI, or like to put together your own package selection.
+- **MallocArray's**, if you have a DIY Basic or a Pro, want the NowCast AQI, or like to
+  put together your own package selection.
 
 The [full comparison](docs/comparison.md) goes through every setting and sensor.
 
@@ -122,12 +123,13 @@ A simulated AirGradient ONE. [All sensors and settings](docs/home-assistant.md)
 
 ## Supported monitors
 
-| Monitor                  | Model  | Measures                                               | Display and LED bar |
-| ------------------------ | ------ | ------------------------------------------------------ | ------------------- |
-| **AirGradient ONE**      | I-9PSL | PM1, PM2.5, PM10, CO₂, VOC, NOx, temperature, humidity | Yes                 |
-| **AirGradient Open Air** | O-1PST | PM1, PM2.5, PM10, CO₂, VOC, NOx, temperature, humidity | No                  |
+| Monitor                  | Model  | Measures                                                                                   | Display and LED bar |
+| ------------------------ | ------ | ------------------------------------------------------------------------------------------ | ------------------- |
+| **AirGradient ONE**      | I-9PSL | PM1, PM2.5, PM10, CO₂, VOC, NOx, temperature, humidity                                     | Yes                 |
+| **AirGradient Open Air** | O-1PST | PM1, PM2.5, PM10, CO₂, VOC, NOx, temperature, humidity                                     | No                  |
+| **AirGradient Open Air** | O-1PPT | PM1, PM2.5, PM10, VOC, NOx, temperature, humidity (two particle sensors, averaged; no CO₂) | No                  |
 
-Both have an ESP32-C3 chip. The model number is on the label of the monitor.
+All three have an ESP32-C3 chip. The model number is on the label of the monitor.
 
 ## Install
 
@@ -176,9 +178,9 @@ set to Off.
 **Do updates keep my settings?** Yes. Settings are stored on the monitor and restored
 after a restart or update; only a fresh, erased install starts from the defaults.
 
-**Which monitors are supported?** The ONE (I-9PSL) and the Open Air (O-1PST). For an
-Open Air Max or DIY boards, another firmware fits better — see
-[What is different](#what-is-different).
+**Which monitors are supported?** The ONE (I-9PSL) and the Open Air, with one particle
+sensor and CO₂ (O-1PST) or with two particle sensors (O-1PPT). For an Open Air Max or
+DIY boards, another firmware fits better — see [What is different](#what-is-different).
 
 ## Build it yourself
 
@@ -187,7 +189,7 @@ You do not need this for normal use. With ESPHome 2026.10.0 or newer:
 ```bash
 git clone https://github.com/luukvisser/airgradient_esphome.git
 cd airgradient_esphome
-esphome run airgradient-one.yaml   # or airgradient-open-air.yaml
+esphome run airgradient-one.yaml   # or airgradient-open-air.yaml or airgradient-open-air-o-1ppt.yaml
 ```
 
 Each feature is a separate file in [`packages/`](packages/), so you can leave parts out

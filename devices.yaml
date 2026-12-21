@@ -33,3 +33,10 @@ devices:
     chip_family: "ESP32-C3"
     node_name: airgradient-open-air
     description: "Outdoor air-quality monitor (O-1PST) — PM2.5, CO₂, VOC/NOx, temp/humidity."
+  - slug: airgradient-open-air-o-1ppt
+    name: "AirGradient Open Air (dual PM)"
+    yaml: airgradient-open-air-o-1ppt.yaml
+    chip_family: "ESP32-C3"
+    # Shorter than the slug: ESPHome allows 31 characters in the node name (24 with a MAC suffix).
+    node_name: airgradient-o-1ppt
+    description: "Outdoor monitor with two PM sensors (O-1PPT) — PM2.5, VOC/NOx, temp/humidity."

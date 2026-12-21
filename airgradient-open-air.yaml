@@ -120,3 +120,4 @@ packages:
   button_factory_reset: !include packages/button_factory_reset.yaml
   captive_portal: !include packages/captive_portal.yaml
   config_button: !include packages/config_button.yaml
+  config_button_co2: !include packages/config_button_co2.yaml

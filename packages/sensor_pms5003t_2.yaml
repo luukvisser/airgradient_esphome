@@ -1,0 +1,285 @@
+# Second Plantower PMS5003T (particulate + temperature/humidity) on the UART the AirGradient
+# Open Air has for its CO2 sensor (GPIO0/1, id senseair_co2_uart): the dual-PM Open Air
+# (O-1PPT) has no SenseAir S8, so the second PMS5003T sits there. Used together with
+# sensor_pms5003t.yaml, which provides sensor 1 on pms5003_uart (GPIO20/21).
+# Depends on: senseair_co2_uart (UART bus from the board package) and, from
+# sensor_pms5003t.yaml, pm_2_5_scaling_factor, pm_2_5_intercept and pm_2_5_batch_preset.
+#
+# Everything here has the id of sensor 1 with "_2" after it, and "(2)" in its name.
+# Sensor 2 shares sensor 1's PM2.5 calibration (scaling factor, intercept, batch preset) and
+# its readout/publish intervals; the temperature and humidity calibration is per sensor.
+# shortcut: the UART keeps the id senseair_co2_uart (it carries the S8 on the other monitors),
+# rename it when a board without that name needs a second PMS5003T.
+# shortcut: the pm_2_5_2 lambda below is a copy of pm_2_5 in sensor_pms5003t.yaml with the
+# ids of sensor 2; keep the two in sync (the host test compares their output), replace the
+# copy by one shared function if a third PMS5003T ever appears.
+---
+substitutions:
+  # Same defaults as sensor_pms5003t.yaml; a device that overrides them sets both sensors.
+  pm_update_interval: "30s"
+  pm_publish_interval: "60s"
+  # The pmsx003 component never publishes NaN: a sensor that falls silent keeps its last value.
+  # After this long without a new value the outputs turn to NaN (timeout filter), so that the
+  # averages, the AQI and the upload drop a dead sensor. The time counts from the last
+  # averaged value for the PM outputs and from the last reading for temperature and humidity;
+  # with the defaults the averages fall back after 2.5 to 5.5 minutes. Keep it at least
+  # 2.5 times $pm_update_interval and $pm_publish_interval: with a shorter one the outputs
+  # turn to NaN between two normal values.
+  pm_dead_after: "150s"
+sensor:
+  - platform: pmsx003
+    id: pms5003t_2
+    # PMS5003T https://esphome.io/components/sensor/pmsx003.html
+    type: PMS5003T
+    uart_id: senseair_co2_uart
+    pm_2_5:
+      name: "PM2.5 Raw (2)"
+      id: pm_2_5_raw_2
+      device_class: pm25
+      disabled_by_default: true
+      accuracy_decimals: 2
+      icon: mdi:molecule
+      entity_category: diagnostic
+      web_server:
+        sorting_group_id: grp_sensors
+      filters:
+        - throttle_average: $pm_publish_interval
+        - timeout: $pm_dead_after
+    pm_1_0:
+      name: "PM1.0 (2)"
+      id: pm_1_0_2
+      icon: mdi:molecule
+      accuracy_decimals: 2
+      device_class: pm1
+      web_server:
+        sorting_group_id: grp_sensors
+      filters:
+        - throttle_average: $pm_publish_interval
+        - timeout: $pm_dead_after
+    pm_10_0:
+      name: "PM10.0 (2)"
+      id: pm_10_0_2
+      icon: mdi:molecule
+      accuracy_decimals: 2
+      device_class: pm10
+      web_server:
+        sorting_group_id: grp_sensors
+      filters:
+        - throttle_average: $pm_publish_interval
+        - timeout: $pm_dead_after
+    pm_0_3um:
+      name: "PM0.3 (2)"
+      id: pm_0_3um_2
+      icon: mdi:blur
+      accuracy_decimals: 0
+      web_server:
+        sorting_group_id: grp_sensors
+      filters:
+        - throttle_average: $pm_publish_interval
+        - timeout: $pm_dead_after
+    temperature:
+      name: "Temperature Raw (2)"
+      id: temp_raw_2
+      disabled_by_default: true
+      entity_category: diagnostic
+      filters:
+        - timeout: $pm_dead_after
+    humidity:
+      name: "Humidity Raw (2)"
+      id: humidity_raw_2
+      disabled_by_default: true
+      entity_category: diagnostic
+      filters:
+        - timeout: $pm_dead_after
+    update_interval: $pm_update_interval
+  - platform: template
+    # Same correction as pm_2_5 in sensor_pms5003t.yaml, from sensor 2's particle count and
+    # humidity and sensor 1's calibration entities.
+    name: "PM2.5 (2)"
+    id: pm_2_5_2
+    update_interval: $pm_publish_interval
+    device_class: pm25
+    unit_of_measurement: µg/m³
+    icon: mdi:molecule
+    accuracy_decimals: 2
+    state_class: measurement
+    web_server:
+      sorting_group_id: grp_sensors
+    lambda: |-
+      // https://www.airgradient.com/blog/low-readings-from-pms5003/
+      // Correction for sensor batches after 20231030
+      // Only use the batch/individual calibration if the default scaling and intercept are changed
+      // Use double precision throughout to avoid losing accuracy across chained operations.
+      const double pm_0_3um_raw = id(pm_0_3um_2).state;
+      const double pm_2_5_sensor = id(pm_2_5_raw_2).state;
+      const double humidity = id(humidity_raw_2).state;
+      const double scaling = id(pm_2_5_scaling_factor).state / 100.0;  // stored ×100 for UI display
+      const double intercept = id(pm_2_5_intercept).state;
+      const bool batch = scaling != 1.0 || intercept != 0.0;
+      // No particle count yet (first minutes after boot): the correction cannot be done.
+      if (batch && isnan(pm_0_3um_raw)) {
+        return NAN;
+      }
+      const double pm_2_5_calibrated_low = scaling * pm_0_3um_raw + intercept;
+      double pm_2_5_calibrated = pm_2_5_sensor;
+      if (batch && pm_2_5_calibrated_low <= 25.0) {
+        pm_2_5_calibrated = pm_2_5_calibrated_low;
+      } else if (batch && pm_2_5_calibrated_low < 31.0) {
+        // AirGradient switches from the particle count to the raw value at 31. The two can differ
+        // a lot there, so move over gradually from 25 instead of with a jump.
+        const double part = (pm_2_5_calibrated_low - 25.0) / 6.0;
+        pm_2_5_calibrated = pm_2_5_calibrated_low + (pm_2_5_sensor - pm_2_5_calibrated_low) * part;
+      }
+      // No particles: 0, also while the humidity is unknown.
+      if (pm_2_5_calibrated <= 0) {
+        return 0.0;
+      }
+      // These presets use AirGradient's Palas factor, which already matches a reference
+      // instrument: the EPA formula on top would correct the result a second time. From 31 up
+      // this is raw PM2.5 without EPA, as in AirGradient's firmware; from 25 to 31 partly.
+      // Only while the preset's own values are set: another factor or intercept gets EPA. The web
+      // UI shows three decimals, so the factor rounded to three decimals counts as well.
+      const auto preset = id(pm_2_5_batch_preset).current_option();
+      const float factor = id(pm_2_5_scaling_factor).state;
+      const auto uses = [&](const char *name, float own) {
+        const float shown = roundf(own * 1000.0f) / 1000.0f;
+        return preset == name && (fabsf(factor - own) < 0.00005f || fabsf(factor - shown) < 0.00005f);
+      };
+      const bool palas = uses("PMS5003T_20260408", 0.3964f) ||
+                         uses("PMS5003T_20260923", 0.449f);
+      if (palas && intercept == 0.0) {
+        return pm_2_5_calibrated;
+      }
+      // EPA Formula
+      double result = 0.0;
+      if (pm_2_5_calibrated < 30.0) {
+        result = (0.524 * pm_2_5_calibrated) - (0.0862 * humidity) + 5.75;
+        // Near zero the offset adds more than was measured: 1.4 µg/m³ at 50 % raw humidity. Never
+        // show more than was measured there, so that PM2.5 runs down to 0 without a jump.
+        result = std::min(result, pm_2_5_calibrated);
+      } else if (pm_2_5_calibrated < 50.0) {
+        result = (0.786 * (pm_2_5_calibrated / 20.0 - 1.5) + 0.524 * (1.0 - (pm_2_5_calibrated / 20.0 - 1.5))) * pm_2_5_calibrated - (0.0862 * humidity) + 5.75;
+      } else if (pm_2_5_calibrated < 210.0) {
+        result = (0.786 * pm_2_5_calibrated) - (0.0862 * humidity) + 5.75;
+      } else if (pm_2_5_calibrated < 260.0) {
+        result = (0.69 * (pm_2_5_calibrated / 50.0 - 4.2) + 0.786 * (1.0 - (pm_2_5_calibrated / 50.0 - 4.2))) * pm_2_5_calibrated - (0.0862 * humidity * (1.0 - (pm_2_5_calibrated / 50.0 - 4.2))) + (2.966 * (pm_2_5_calibrated / 50.0 - 4.2)) + (5.75 * (1.0 - (pm_2_5_calibrated / 50.0 - 4.2))) + (8.84e-4 * pow(pm_2_5_calibrated, 2.0) * (pm_2_5_calibrated / 50.0 - 4.2));
+      } else {
+        result = 2.966 + (0.69 * pm_2_5_calibrated) + (8.84e-4 * pow(pm_2_5_calibrated, 2.0));
+      }
+      // EPA formula can go negative at high humidity + low PM; clamp to physical floor.
+      return result < 0.0 ? 0.0 : result;
+  - platform: copy
+    source_id: temp_raw_2
+    name: "Temperature (2)"
+    id: temp_2
+    device_class: temperature
+    state_class: measurement
+    entity_category: ""
+    # Same correction as temp in sensor_pms5003t.yaml, with sensor 2's own scale + offset.
+    filters:
+      - lambda: |-
+          float ag = (x < 10.0f) ? (x * 1.327f - 6.738f) : (x * 1.181f - 5.113f);
+          return ag * id(temp_scale_2).state + id(temp_offset_2).state;
+    web_server:
+      sorting_group_id: grp_sensors
+  - platform: copy
+    source_id: humidity_raw_2
+    name: "Humidity (2)"
+    id: humidity_2
+    device_class: humidity
+    state_class: measurement
+    entity_category: ""
+    # Same correction as humidity in sensor_pms5003t.yaml, with sensor 2's own scale + offset.
+    filters:
+      - lambda: |-
+          float ag = x * 1.259f + 7.34f;
+          float result = ag * id(humidity_scale_2).state + id(humidity_offset_2).state;
+          if (result > 100) return 100;
+          if (result < 0) return 0;
+          return result;
+    web_server:
+      sorting_group_id: grp_sensors
+number:
+  # Temperature / humidity calibration of sensor 2, on top of AirGradient's default
+  # correction. Defaults 1.0 / 0.0 mean "no extra change".
+  - platform: template
+    name: "PMS5003T (2) Temperature Scale"
+    id: temp_scale_2
+    min_value: 0.5
+    max_value: 2.0
+    step: 0.01
+    initial_value: 1.0
+    restore_value: true
+    optimistic: true
+    mode: box
+    entity_category: config
+    web_server:
+      sorting_group_id: grp_pm25
+  - platform: template
+    name: "PMS5003T (2) Temperature Offset"
+    id: temp_offset_2
+    min_value: -10.0
+    max_value: 10.0
+    step: 0.01
+    initial_value: 0.0
+    restore_value: true
+    optimistic: true
+    mode: box
+    entity_category: config
+    unit_of_measurement: "°C"
+    web_server:
+      sorting_group_id: grp_pm25
+  - platform: template
+    name: "PMS5003T (2) Humidity Scale"
+    id: humidity_scale_2
+    min_value: 0.5
+    max_value: 2.0
+    step: 0.01
+    initial_value: 1.0
+    restore_value: true
+    optimistic: true
+    mode: box
+    entity_category: config
+    web_server:
+      sorting_group_id: grp_pm25
+  - platform: template
+    name: "PMS5003T (2) Humidity Offset"
+    id: humidity_offset_2
+    min_value: -20.0
+    max_value: 20.0
+    step: 0.01
+    initial_value: 0.0
+    restore_value: true
+    optimistic: true
+    mode: box
+    entity_category: config
+    unit_of_measurement: "%"
+    web_server:
+      sorting_group_id: grp_pm25
+button:
+  - platform: template
+    name: "PMS5003T (2) Reset Temperature Calibration"
+    id: reset_temp_calibration_2
+    entity_category: config
+    web_server:
+      sorting_group_id: grp_pm25
+    on_press:
+      - number.set:
+          id: temp_scale_2
+          value: 1.0
+      - number.set:
+          id: temp_offset_2
+          value: 0.0
+  - platform: template
+    name: "PMS5003T (2) Reset Humidity Calibration"
+    id: reset_humidity_calibration_2
+    entity_category: config
+    web_server:
+      sorting_group_id: grp_pm25
+    on_press:
+      - number.set:
+          id: humidity_scale_2
+          value: 1.0
+      - number.set:
+          id: humidity_offset_2
+          value: 0.0
