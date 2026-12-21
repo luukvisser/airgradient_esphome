@@ -67,16 +67,16 @@ of their own updates broke the Wi-Fi connection.
 
 There are three common choices of firmware for these monitors:
 
-|                     | This firmware                                        | MallocArray                                          | AirGradient's own                                                                                     |
-| ------------------- | ---------------------------------------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| **Change settings** | Live, in Home Assistant or on the monitor's web page | Some live, others in YAML followed by a rebuild      | AirGradient dashboard, local API or Home Assistant                                                    |
-| **Settings (ONE)**  | 34 live, folded into 9 dropdowns                     | 18 live as flat switches, rest in YAML               | ~20, via the app or local API                                                                         |
-| **Install**         | One button in the browser, over USB                  | With ESPHome, or a `.bin` file over USB              | Already on the monitor                                                                                |
-| **Updates**         | Checks by itself, you decide when to install         | Build and install with ESPHome                       | Automatic, from AirGradient                                                                           |
-| **Home Assistant**  | ESPHome: the monitor sends each new value            | ESPHome: the monitor sends each new value            | [AirGradient integration](https://www.home-assistant.io/integrations/airgradient/): asks every minute |
-| **LED bar (ONE)**   | 11 modes, chosen live                                | 4 layouts, chosen in YAML                            | CO₂, PM2.5, GO IAQS or off                                                                            |
-| **Display (ONE)**   | 10 pages, one of them with a clock; pick one         | Rotates through the pages you switch on              | One screen                                                                                            |
-| **Monitors**        | ONE and Open Air, with one or two particle sensors   | Also DIY Basic, Pro and Open Air with two PM sensors | All AirGradient monitors, some with their own version                                                 |
+|                     | This firmware                                        | MallocArray                                     | AirGradient's own                                                                                     |
+| ------------------- | ---------------------------------------------------- | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| **Change settings** | Live, in Home Assistant or on the monitor's web page | Some live, others in YAML followed by a rebuild | AirGradient dashboard, local API or Home Assistant                                                    |
+| **Settings (ONE)**  | 34 live, folded into 9 dropdowns                     | 18 live as flat switches, rest in YAML          | ~20, via the app or local API                                                                         |
+| **Install**         | One button in the browser, over USB                  | With ESPHome, or a `.bin` file over USB         | Already on the monitor                                                                                |
+| **Updates**         | Checks by itself, you decide when to install         | Build and install with ESPHome                  | Automatic, from AirGradient                                                                           |
+| **Home Assistant**  | ESPHome: the monitor sends each new value            | ESPHome: the monitor sends each new value       | [AirGradient integration](https://www.home-assistant.io/integrations/airgradient/): asks every minute |
+| **LED bar (ONE)**   | 11 modes, chosen live                                | 4 layouts, chosen in YAML                       | CO₂, PM2.5, GO IAQS or off                                                                            |
+| **Display (ONE)**   | 10 pages, one of them with a clock; pick one         | Rotates through the pages you switch on         | One screen                                                                                            |
+| **Monitors**        | ONE and Open Air, with one or two particle sensors   | Also DIY Basic and Pro                          | All AirGradient monitors, some with their own version                                                 |
 
 All three can work without the AirGradient cloud, and all three can send your readings
 to the AirGradient dashboard.
@@ -87,8 +87,8 @@ from within the app — those are changed in Home Assistant or on the monitor's 
 
 **Another firmware may suit you better:**
 
-- **AirGradient's own**, if you want MQTT without editing YAML, AirGradient's app and
-  support, or have an Open Air Max.
+- **AirGradient's own**, if you want to change settings from the AirGradient app, want
+  MQTT without editing YAML, want AirGradient's support, or have an Open Air Max.
 - **MallocArray's**, if you have a DIY Basic or a Pro, want the NowCast AQI, or like to
   put together your own package selection.
 
@@ -130,6 +130,8 @@ A simulated AirGradient ONE. [All sensors and settings](docs/home-assistant.md)
 | **AirGradient Open Air** | O-1PPT | PM1, PM2.5, PM10, VOC, NOx, temperature, humidity (two particle sensors, averaged; no CO₂) | No                  |
 
 All three have an ESP32-C3 chip. The model number is on the label of the monitor.
+
+The O-1PPT firmware has not run on a real monitor yet. Reports are welcome.
 
 ## Install
 
