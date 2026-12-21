@@ -95,11 +95,12 @@ https://luukvisser.github.io/airgradient_esphome/<slug>/firmware/<ver>/   # pinn
 ```
 
 `<slug>` is the device slug from [`devices.yaml`](../devices.yaml) — one of
-`airgradient-one` or `airgradient-open-air`. Spelled out:
+`airgradient-one`, `airgradient-open-air` or `airgradient-open-air-o-1ppt`. Spelled out:
 
 ```
 https://luukvisser.github.io/airgradient_esphome/airgradient-one/manifest.json
 https://luukvisser.github.io/airgradient_esphome/airgradient-open-air/manifest.json
+https://luukvisser.github.io/airgradient_esphome/airgradient-open-air-o-1ppt/manifest.json
 ```
 
 These are the same URLs the devices themselves poll (`update.http_request.source` in

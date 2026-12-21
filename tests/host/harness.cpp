@@ -507,27 +507,36 @@ static void go_round() {
 }
 
 // ---- Upload ---------------------------------------------------------------
-// Strict parser for a flat {"key":number} object.
-static bool parse(const std::string &j, std::map<std::string, double> &out) {
-  size_t i = 0;
+// Strict parser for {"key":number} objects. An object inside it is read too: its keys come
+// out as "outer.inner".
+static bool parse_object(const std::string &j, size_t &i, const std::string &prefix, std::map<std::string, double> &out) {
   auto digits = [&] { size_t s = i; while (i < j.size() && isdigit((unsigned char) j[i])) i++; return i > s; };
   if (j[i++] != '{') return false;
   while (true) {
     if (j[i++] != '"') return false;
     const size_t k = i;
     while (i < j.size() && isalnum((unsigned char) j[i])) i++;
-    const std::string key = j.substr(k, i - k);
-    if (key.empty() || j.compare(i, 2, "\":") != 0 || out.count(key)) return false;
-    const size_t n = i += 2;
-    if (j[i] == '-') i++;
-    const bool zero = j[i] == '0';
-    const size_t d = i;
-    if (!digits() || (zero && i - d > 1)) return false;
-    if (j[i] == '.' && (i++, !digits())) return false;
-    out[key] = std::stod(j.substr(n, i - n));
+    const std::string key = prefix + j.substr(k, i - k);
+    if (i == k || j.compare(i, 2, "\":") != 0 || out.count(key)) return false;
+    i += 2;
+    if (j[i] == '{') {
+      if (!parse_object(j, i, key + ".", out)) return false;
+    } else {
+      const size_t n = i;
+      if (j[i] == '-') i++;
+      const bool zero = j[i] == '0';
+      const size_t d = i;
+      if (!digits() || (zero && i - d > 1)) return false;
+      if (j[i] == '.' && (i++, !digits())) return false;
+      out[key] = std::stod(j.substr(n, i - n));
+    }
     if (j[i] == ',') { i++; continue; }
-    return j[i] == '}' && i + 1 == j.size();
+    return j[i++] == '}';
   }
+}
+static bool parse(const std::string &j, std::map<std::string, double> &out) {
+  size_t i = 0;
+  return parse_object(j, i, "", out) && i == j.size();
 }
 static void api_round() {
   struct Field { const char *key; Sensor *s; float lo, hi; bool whole; };
@@ -553,8 +562,102 @@ static void api_round() {
   CHECK("Upload: boot ping is valid", parse(api_boot_body(), boot) && boot["wifi"] == -50 && boot["boot"] == boot_count, "%s", api_boot_body().c_str());
 }
 
+// ---- Dual-PM Open Air (O-1PPT) --------------------------------------------
+static bool same(float a, float b) { return isnan(a) ? isnan(b) : a == b; }
+static float maybe(float lo, float hi) { return rnd(0, 5) == 0 ? NAN : rndf(lo, hi); }
+
+// The second PMS5003T must correct like the first, from its own readings and its own
+// temperature/humidity settings, but with the first one's PM2.5 settings.
+static void dual_sensor_round() {
+  const Pm &p = PM[1];
+  const Batch &b = p.table[(size_t) rnd(0, (int) p.table.size() - 1)];
+  choose(p, b.name);
+  if (rnd(0, 2) == 0) pm_2_5_scaling_factor.state = in(p.factor);
+  if (rnd(0, 2) == 0) pm_2_5_intercept.state = in(p.intercept);
+  static const float EDGE[] = {0, 30, 50, 210, 260};
+  const float raw = rnd(0, 19) == 0 ? NAN : rnd(0, 3) == 0 ? EDGE[rnd(0, 4)] : rndf(0, 1000);
+  const float count = rnd(0, 19) == 0 ? NAN : (float) rnd(0, 65535), h = maybe(0, 100);
+  // Sensor 1 reads something else, so a lambda that reads the wrong sensor differs.
+  pm_2_5_raw.state = rndf(0, 1000);
+  pm_0_3um.state = (float) rnd(0, 65535);
+  humidity_raw.state = rndf(0, 100);
+  pm_2_5_raw_2.state = raw;
+  pm_0_3um_2.state = count;
+  humidity_raw_2.state = h;
+  const float two = get(pmst2_pm25());
+  pm_2_5_raw.state = raw;
+  pm_0_3um.state = count;
+  humidity_raw.state = h;
+  pm_2_5_raw_2.state = rndf(0, 1000);
+  pm_0_3um_2.state = (float) rnd(0, 65535);
+  humidity_raw_2.state = rndf(0, 100);
+  const float one = get(pmst_pm25());
+  CHECK("Dual PM: sensor 2 corrects PM2.5 like sensor 1", same(one, two), "%s raw=%g count=%g h=%g sensor1=%g sensor2=%g", b.name, raw, count, h, one, two);
+  pm_2_5_batch_preset.option = "None (manual)";
+
+  const float x = maybe(0, 100), t = maybe(-40, 85);
+  const float ts = in(sensor_pms5003t_temp_scale), to = in(sensor_pms5003t_temp_offset), hs = in(sensor_pms5003t_humidity_scale), ho = in(sensor_pms5003t_humidity_offset);
+  temp_scale.state = ts + 0.1f, temp_offset.state = to + 0.5f, humidity_scale.state = hs + 0.1f, humidity_offset.state = ho + 0.5f;
+  temp_scale_2.state = ts, temp_offset_2.state = to, humidity_scale_2.state = hs, humidity_offset_2.state = ho;
+  const float t2 = get(pmst2_temp(t)), h2 = get(pmst2_humidity(x));
+  temp_scale.state = ts, temp_offset.state = to, humidity_scale.state = hs, humidity_offset.state = ho;
+  temp_scale_2.state = ts + 0.1f, temp_offset_2.state = to + 0.5f, humidity_scale_2.state = hs + 0.1f, humidity_offset_2.state = ho + 0.5f;
+  const float t1 = get(pmst_temp(t)), h1 = get(pmst_humidity(x));
+  CHECK("Dual PM: sensor 2 corrects temperature like sensor 1, with its own settings", same(t1, t2), "raw=%g scale=%g offset=%g sensor1=%g sensor2=%g", t, ts, to, t1, t2);
+  CHECK("Dual PM: sensor 2 corrects humidity like sensor 1, with its own settings", same(h1, h2), "raw=%g scale=%g offset=%g sensor1=%g sensor2=%g", x, hs, ho, h1, h2);
+}
+
+// The averages: both sensors give the mean, one sensor gives that sensor's value.
+static void dual_average_round() {
+  struct Avg { Sensor *a, *b; std::optional<float> (*mean)(); float lo, hi; };
+  static const Avg AVGS[] = {{&pm_1_0, &pm_1_0_2, avg_pm01, 0, 500}, {&pm_2_5, &pm_2_5_2, avg_pm25, 0, 500}, {&pm_10_0, &pm_10_0_2, avg_pm10, 0, 500}, {&temp, &temp_2, avg_temp, -40, 85}, {&humidity, &humidity_2, avg_humidity, 0, 100}};
+  for (const Avg &v : AVGS) {
+    v.a->state = maybe(v.lo, v.hi);
+    v.b->state = maybe(v.lo, v.hi);
+    const float got = get(v.mean()), a = v.a->state, b = v.b->state;
+    const bool right = isnan(a) ? same(got, b) : isnan(b) ? same(got, a) : std::fabs(got - (a + b) / 2) < 1e-3f * (1 + std::fabs(got));
+    CHECK("Dual PM: average of two, or the one that reports", right, "a=%g b=%g got=%g", a, b, got);
+  }
+}
+
+// The upload: the mean of the raw values on top, each sensor's own under "channels".
+static void dual_api_round() {
+  struct Field { const char *key; Sensor *one, *two; float lo, hi; };
+  static const Field FIELDS[] = {{"pm01", &pm_1_0, &pm_1_0_2, 0, 65535}, {"pm02", &pm_2_5_raw, &pm_2_5_raw_2, 0, 65535}, {"pm10", &pm_10_0, &pm_10_0_2, 0, 65535}, {"pm003Count", &pm_0_3um, &pm_0_3um_2, 0, 65535}, {"atmp", &temp_raw, &temp_raw_2, -45, 130}, {"rhum", &humidity_raw, &humidity_raw_2, 0, 100}};
+  const bool one_off = rnd(0, 4) == 0, two_off = rnd(0, 4) == 0;
+  for (auto &f : FIELDS) {
+    f.one->state = one_off ? NAN : maybe(f.lo, f.hi);
+    f.two->state = two_off ? NAN : maybe(f.lo, f.hi);
+  }
+  co2.state = 500;  // this monitor has no CO2 sensor: it must never be sent
+  wifi_dbm.state = maybe(-100, 0);
+  voc.state = maybe(0, 500);
+  nox.state = maybe(0, 500);
+  boot_count = rnd(0, 1000);
+  const std::string j = api_dual_body();
+  mix(j);
+  std::map<std::string, double> got;
+  CHECK("Dual PM upload: valid JSON", parse(j, got), "%s", j.c_str());
+  size_t expected = 3 + 1 + !isnan(voc.state) + !isnan(nox.state);  // boot, resetReason, freeHeap, wifi
+  bool right = got["boot"] == boot_count && got["resetReason"] == 1 && got["freeHeap"] == 150000 && !got.count("rco2") && !got.count("channels");
+  right = right && got.count("wifi") && got["wifi"] == (isnan(wifi_dbm.state) ? -50 : std::trunc(wifi_dbm.state));
+  right = right && isnan(voc.state) != got.count("tvocIndex") && isnan(nox.state) != got.count("noxIndex");
+  size_t seen = 0;
+  for (auto &f : FIELDS) {
+    const float a = f.one->state, c = f.two->state, mean = isnan(a) ? c : isnan(c) ? a : (a + c) / 2;
+    const std::string k1 = std::string("channels.1.") + f.key, k2 = std::string("channels.2.") + f.key;
+    if (isnan(mean)) right = right && !got.count(f.key);
+    else { expected++; right = right && got.count(f.key) && std::fabs(got[f.key] - mean) < 1e-3; }
+    right = right && (isnan(a) ? !got.count(k1) : got.count(k1) && std::fabs(got[k1] - a) < 1e-3);
+    right = right && (isnan(c) ? !got.count(k2) : got.count(k2) && std::fabs(got[k2] - c) < 1e-3);
+    seen += !isnan(a) + !isnan(c);
+  }
+  CHECK("Dual PM upload: right values, a missing sensor or value left out", right && got.size() == expected + seen, "%s", j.c_str());
+  CHECK("Dual PM upload: no channels object without values", (seen == 0) == (j.find("channels") == std::string::npos), "%s", j.c_str());
+}
+
 // Update this when you add or remove a check: a check that no longer runs must be noticed.
-static const size_t CHECKS = 71;
+static const size_t CHECKS = 78;
 
 int main(int argc, char **argv) {
   const unsigned long seed = argc > 1 ? strtoul(argv[1], nullptr, 10) : 1;
@@ -572,6 +675,9 @@ int main(int argc, char **argv) {
     climate_round();
     go_round();
     api_round();
+    dual_sensor_round();
+    dual_average_round();
+    dual_api_round();
   }
   int failed = 0;
   if (results.size() != CHECKS) {

@@ -12,6 +12,7 @@ environment, conventions, and the process for common contribution types.
 ├── devices.yaml                    # registry: one entry per releasable device
 ├── airgradient-one.yaml            # ESPHome config for the ONE
 ├── airgradient-open-air.yaml       # ESPHome config for the Open Air
+├── airgradient-open-air-o-1ppt.yaml # ESPHome config for the Open Air with two PM sensors
 ├── packages/
 │   ├── airgradient_esp32-c3_board.yaml    # ESP32-C3 board + UART/I2C pin config
 │   ├── led.yaml                           # WS2812 LED strip base (brightness, fade)
@@ -19,15 +20,19 @@ environment, conventions, and the process for common contribution types.
 │   ├── display_sh1106_multi_page.yaml     # multi-page OLED with a page select
 │   ├── sensor_pms5003.yaml                # PM2.5 (PMS5003, with EPA / batch correction)
 │   ├── sensor_pms5003t.yaml               # PM2.5 + temp/humidity variant (PMS5003T)
+│   ├── sensor_pms5003t_2.yaml             # second PMS5003T (O-1PPT)
+│   ├── sensor_pm25_dual_avg.yaml          # averages of the two PMS5003T (O-1PPT)
 │   ├── sensor_pm25_aqi.yaml               # US AQI, included by both PM2.5 packages
 │   ├── sensor_s8.yaml                     # CO2 (SenseAir S8)
 │   ├── sensor_sgp41.yaml                  # VOC + NOx (SGP41)
 │   ├── sensor_sht40.yaml                  # Temperature + humidity (SHT40)
 │   ├── sensor_go_iaqs.yaml                # GO IAQS score (0–10) from CO2 + PM2.5
 │   ├── airgradient_api_esp32-c3.yaml      # AirGradient dashboard upload
+│   ├── airgradient_api_dual_pm.yaml       # upload payload with two PM sensors (O-1PPT)
 │   ├── diagnostic_esp32.yaml              # Free memory, CPU temp, loop time
 │   ├── watchdog.yaml                      # Hardware watchdog pulse
-│   ├── config_button.yaml                 # button: CO2 calibration, reset, update
+│   ├── config_button.yaml                 # button: reset, update
+│   ├── config_button_co2.yaml             # button: hold 1-5 s for CO2 calibration
 │   ├── captive_portal.yaml                # Fallback Wi-Fi AP + captive portal
 │   ├── button_factory_reset.yaml          # Factory-reset button
 │   ├── sensor_wifi.yaml                   # Wi-Fi RSSI sensor

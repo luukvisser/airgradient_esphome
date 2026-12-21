@@ -1,8 +1,8 @@
 # Physical config button (GPIO9) on AirGradient ONE / Open Air hardware.
-# Gestures: hold 1–5 s → CO2 calibration; hold ~8 s → factory reset;
-#           double-click → check for and install a firmware update.
-# Depends on: co2_background_calibration (from sensor_s8 package) for the CO2 calibration hold,
-#             factory_reset_btn (from button_factory_reset package) for the 8s-hold reset,
+# Gestures: hold ~8 s → factory reset; double-click → check for and install a firmware
+#           update. Monitors with a CO2 sensor add the hold 1–5 s → CO2 calibration with
+#           config_button_co2.yaml.
+# Depends on: factory_reset_btn (from button_factory_reset package) for the 8s-hold reset,
 #             firmware_update (the update: component in the device YAML) for the double-click.
 # Cannot be used without those packages.
 ---
@@ -42,11 +42,6 @@ binary_sensor:
       then:
         - script.stop: config_button_factory_reset_hold
     on_multi_click:
-      - timing: # Press and hold 1–5 s → CO2 calibration
-          - ON for 1s to 5s
-          - OFF for at least 0.5s
-        then:
-          - script.execute: co2_background_calibration
       - timing: # Double-click → check for and install a firmware update
           - ON for at most 1s
           - OFF for at most 0.5s

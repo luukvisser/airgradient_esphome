@@ -1,0 +1,93 @@
+# Averages of the two PMS5003T sensors of the dual-PM Open Air (O-1PPT): PM1.0, PM2.5 (the
+# corrected values), PM10.0, temperature and humidity. These carry the plain names, so
+# automations and dashboards that follow "PM2.5" or "Temperature" follow the average; the
+# per-sensor entities are named "(1)" and "(2)".
+# One sensor not reporting (a NaN: not yet read, or a read error) leaves the other one's
+# value as the result; both unknown gives unknown.
+# The names are the plain ones of sensor_pms5003t.yaml, so the device must rename sensor 1's
+# entities (see airgradient-open-air-o-1ppt.yaml) or the names clash.
+# Depends on: pm_1_0, pm_2_5, pm_10_0, temp and humidity (sensor_pms5003t.yaml) and their
+#             "_2" counterparts (sensor_pms5003t_2.yaml).
+---
+substitutions:
+  # Same default as sensor_pms5003t.yaml.
+  pm_publish_interval: "60s"
+sensor:
+  - platform: template
+    name: "PM1.0"
+    id: pm_1_0_avg
+    update_interval: $pm_publish_interval
+    device_class: pm1
+    unit_of_measurement: µg/m³
+    icon: mdi:molecule
+    accuracy_decimals: 2
+    state_class: measurement
+    web_server:
+      sorting_group_id: grp_sensors
+    lambda: |-
+      const float a = id(pm_1_0).state, b = id(pm_1_0_2).state;
+      if (isnan(a)) return b;
+      if (isnan(b)) return a;
+      return (a + b) / 2.0f;
+  - platform: template
+    name: "PM2.5"
+    id: pm_2_5_avg
+    update_interval: $pm_publish_interval
+    device_class: pm25
+    unit_of_measurement: µg/m³
+    icon: mdi:molecule
+    accuracy_decimals: 2
+    state_class: measurement
+    web_server:
+      sorting_group_id: grp_sensors
+    lambda: |-
+      const float a = id(pm_2_5).state, b = id(pm_2_5_2).state;
+      if (isnan(a)) return b;
+      if (isnan(b)) return a;
+      return (a + b) / 2.0f;
+  - platform: template
+    name: "PM10.0"
+    id: pm_10_0_avg
+    update_interval: $pm_publish_interval
+    device_class: pm10
+    unit_of_measurement: µg/m³
+    icon: mdi:molecule
+    accuracy_decimals: 2
+    state_class: measurement
+    web_server:
+      sorting_group_id: grp_sensors
+    lambda: |-
+      const float a = id(pm_10_0).state, b = id(pm_10_0_2).state;
+      if (isnan(a)) return b;
+      if (isnan(b)) return a;
+      return (a + b) / 2.0f;
+  - platform: template
+    name: "Temperature"
+    id: temp_avg
+    update_interval: $pm_publish_interval
+    device_class: temperature
+    unit_of_measurement: °C
+    accuracy_decimals: 1
+    state_class: measurement
+    web_server:
+      sorting_group_id: grp_sensors
+    lambda: |-
+      const float a = id(temp).state, b = id(temp_2).state;
+      if (isnan(a)) return b;
+      if (isnan(b)) return a;
+      return (a + b) / 2.0f;
+  - platform: template
+    name: "Humidity"
+    id: humidity_avg
+    update_interval: $pm_publish_interval
+    device_class: humidity
+    unit_of_measurement: "%"
+    accuracy_decimals: 1
+    state_class: measurement
+    web_server:
+      sorting_group_id: grp_sensors
+    lambda: |-
+      const float a = id(humidity).state, b = id(humidity_2).state;
+      if (isnan(a)) return b;
+      if (isnan(b)) return a;
+      return (a + b) / 2.0f;

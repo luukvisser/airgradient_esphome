@@ -1,0 +1,13 @@
+# CO2 calibration gesture of the config button (GPIO9): hold 1–5 s → CO2 background
+# calibration. Add it next to config_button.yaml on monitors with a SenseAir S8.
+# Depends on: config_button (the binary sensor in config_button.yaml, extended here) and
+#             co2_background_calibration (from the sensor_s8 package).
+---
+binary_sensor:
+  - id: !extend config_button
+    on_multi_click:
+      - timing: # Press and hold 1–5 s → CO2 calibration
+          - ON for 1s to 5s
+          - OFF for at least 0.5s
+        then:
+          - script.execute: co2_background_calibration

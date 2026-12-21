@@ -96,8 +96,12 @@ inline size_t heap_caps_get_free_size(int) { return 150000; }
 
 // Named after the ids in the YAML.
 inline Sensor co2, pm_0_3um, pm_1_0, pm_2_5, pm_2_5_raw, pm_10_0, humidity_raw, temp_raw, voc, nox, wifi_dbm;
+// The second PMS5003T of the dual-PM Open Air, and the published values the averages read.
+inline Sensor pm_0_3um_2, pm_1_0_2, pm_2_5_2, pm_2_5_raw_2, pm_10_0_2, humidity_raw_2, temp_raw_2;
+inline Sensor temp, humidity, temp_2, humidity_2;
 inline Number co2_pressure_hpa, co2_offset_number, pm_2_5_scaling_factor, pm_2_5_intercept;
 inline Number temp_scale, temp_offset, humidity_scale, humidity_offset;
+inline Number temp_scale_2, temp_offset_2, humidity_scale_2, humidity_offset_2;
 inline TextSensor co2_calibration_result, co2_abc_period_sensor, go_iaqs_summary;
 inline Select co2_abc_interval_select, pm_2_5_batch_preset;
 inline Uart uart_object;

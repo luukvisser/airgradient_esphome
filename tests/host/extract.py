@@ -14,6 +14,12 @@ import yaml
 
 S8, PMS, PMST = "sensor_s8", "sensor_pms5003", "sensor_pms5003t"
 SHT, GO, API = "sensor_sht40", "sensor_go_iaqs", "airgradient_api_esp32-c3"
+# The dual-PM Open Air: the second PMS5003T, the averages and the upload of both.
+PMST2, AVG, API2 = (
+    "sensor_pms5003t_2",
+    "sensor_pm25_dual_avg",
+    "airgradient_api_dual_pm",
+)
 F = "std::optional<float>"
 AQI = "sensor_pm25_aqi"
 SYNC = "co2_abc_write_period"
@@ -44,7 +50,16 @@ WANTED = {
     "sht_humidity": (SHT, "humidity", "humidity_scale", f"{F} %s(float x)"),
     "go_score": (GO, "go_iaqs_score", "co2_score", f"{F} %s()"),
     "go_summary": (GO, "go_iaqs_score", "Unhealthy", "void %s(float x)"),
+    "pmst2_pm25": (PMST2, "pm_2_5_2", "EPA Formula", f"{F} %s()"),
+    "pmst2_temp": (PMST2, "temp_2", "temp_scale_2", f"{F} %s(float x)"),
+    "pmst2_humidity": (PMST2, "humidity_2", "humidity_scale_2", f"{F} %s(float x)"),
+    "avg_pm01": (AVG, "pm_1_0_avg", "pm_1_0_2", f"{F} %s()"),
+    "avg_pm25": (AVG, "pm_2_5_avg", "pm_2_5_2", f"{F} %s()"),
+    "avg_pm10": (AVG, "pm_10_0_avg", "pm_10_0_2", f"{F} %s()"),
+    "avg_temp": (AVG, "temp_avg", "temp_2", f"{F} %s()"),
+    "avg_humidity": (AVG, "humidity_avg", "humidity_2", f"{F} %s()"),
     "api_body": (API, "ag_payload", "freeHeap", "std::string %s()"),
+    "api_dual_body": (API2, "ag_payload", "channels", "std::string %s()"),
     "api_boot_body": (API, None, "-50,", "std::string %s()"),
 }
 # Limits and options a user can set; the fuzzer stays inside them.
@@ -58,6 +73,10 @@ RANGES = [
     (PMST, "temp_offset"),
     (PMST, "humidity_scale"),
     (PMST, "humidity_offset"),
+    (PMST2, "temp_scale_2"),
+    (PMST2, "temp_offset_2"),
+    (PMST2, "humidity_scale_2"),
+    (PMST2, "humidity_offset_2"),
     (SHT, "temp_scale"),
     (SHT, "temp_offset"),
     (SHT, "humidity_scale"),
@@ -75,6 +94,14 @@ LAST = [
     (AQI, "pm_2_5_aqi"),
     (PMST, "temp"),
     (PMST, "humidity"),
+    (PMST2, "pm_2_5_2"),
+    (PMST2, "temp_2"),
+    (PMST2, "humidity_2"),
+    (AVG, "pm_1_0_avg"),
+    (AVG, "pm_2_5_avg"),
+    (AVG, "pm_10_0_avg"),
+    (AVG, "temp_avg"),
+    (AVG, "humidity_avg"),
     (SHT, "temp"),
     (SHT, "humidity"),
     (GO, "go_iaqs_score"),
@@ -84,6 +111,16 @@ LAST = [
 # Inputs of the tested lambdas: averaging is expected, anything else would change the value.
 INPUTS = [(pkg, i) for pkg in (PMS, PMST) for i in ("pm_0_3um", "pm_2_5_raw")]
 INPUTS += [(pkg, i) for pkg in (PMST, SHT) for i in ("humidity_raw", "temp_raw")]
+INPUTS += [
+    (PMST2, i) for i in ("pm_0_3um_2", "pm_2_5_raw_2", "humidity_raw_2", "temp_raw_2")
+]
+# The averages and the upload also read these (the first sensor's are not tested elsewhere).
+INPUTS += [
+    (PMST, "pm_1_0"),
+    (PMST, "pm_10_0"),
+    (PMST2, "pm_1_0_2"),
+    (PMST2, "pm_10_0_2"),
+]
 # Settings that must survive a restart (the air pressure is sent again by Home Assistant).
 SAVED = [r for r in RANGES if r != (S8, "co2_pressure_hpa")] + OPTIONS
 
@@ -92,12 +129,16 @@ class Lambda(str):
     """A scalar tagged !lambda."""
 
 
+class Tagged(str):
+    """A scalar with any other ESPHome tag (!secret, !include ...): not the plain text."""
+
+
 class Loader(yaml.SafeLoader):
     """SafeLoader that keeps ESPHome's own tags as plain text."""
 
 
 Loader.add_constructor("!lambda", lambda ld, n: Lambda(ld.construct_scalar(n)))
-Loader.add_multi_constructor("!", lambda ld, _tag, n: str(n.value))
+Loader.add_multi_constructor("!", lambda ld, _tag, n: Tagged(n.value))
 
 
 def walk(node, near=None):
@@ -161,11 +202,27 @@ def main():
     if entity(AQI, "pm_2_5_aqi", "source_id")["source_id"] != "pm_2_5":
         sys.exit(f"extract.py: {AQI}.yaml pm_2_5_aqi does not follow pm_2_5")
     for pkg, ident in INPUTS:
-        for item in entity(pkg, ident, "id").get("filters", []):
-            if set(item) != {"throttle_average"}:
+        filters = entity(pkg, ident, "id").get("filters", [])
+        for item in filters:
+            # A timeout filter turns a silent sensor's input into NaN, a value the tests
+            # already feed in directly; the filter itself is ESPHome's. Only the exact form
+            # used in the packages is accepted: another time (0s drops a live sensor), a
+            # "value" or a lambda would publish something other than NaN.
+            if "timeout" in item:
+                if (
+                    item != {"timeout": "$pm_dead_after"}
+                    or type(item["timeout"]) is not str
+                ):
+                    sys.exit(
+                        f"extract.py: {pkg}.yaml {ident} has a timeout filter; "
+                        "only `- timeout: $pm_dead_after` is accepted"
+                    )
+            elif set(item) != {"throttle_average"}:
                 sys.exit(
                     f"extract.py: {pkg}.yaml {ident} has a filter that is not tested"
                 )
+        if sum("timeout" in item for item in filters) > 1:
+            sys.exit(f"extract.py: {pkg}.yaml {ident} has more than one timeout filter")
     for pkg, ident in SAVED:
         if entity(pkg, ident, "restore_value")["restore_value"] is not True:
             sys.exit(f"extract.py: {pkg}.yaml {ident} is not restored after a restart")

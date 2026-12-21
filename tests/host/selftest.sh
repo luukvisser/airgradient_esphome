@@ -122,6 +122,43 @@ mistake "a variable without a value" 2 "FAIL  uninitialised memory" \
   "${pms}" 'double result = 0.0;' 'double result = 0.0; float u; if (humidity > 200) u = 1; if (u != 0) return 1;'
 mistake "builds that give different results" 2 "with and without sanitizers" \
   "${host}/harness.cpp" 'rng.seed((uint32_t) seed);' $'\n#ifdef __SANITIZE_ADDRESS__\nrng.seed(8);\n#else\nrng.seed(9);\n#endif\n'
+pmst2=packages/sensor_pms5003t_2.yaml avg=packages/sensor_pm25_dual_avg.yaml api2=packages/airgradient_api_dual_pm.yaml
+mistake "the second PM sensor reads the first one's particle count" 1 "FAIL  Dual PM: sensor 2 corrects PM2.5" \
+  "${pmst2}" 'const double pm_0_3um_raw = id(pm_0_3um_2).state;' 'const double pm_0_3um_raw = id(pm_0_3um).state;'
+mistake "the second PM sensor differs from the first" 1 "FAIL  Dual PM: sensor 2 corrects PM2.5" \
+  "${pmst2}" 'return result < 0.0 ? 0.0 : result;' 'return result < 0.0 ? 0.0 : result * 1.5;'
+mistake "the second PM sensor uses the first one's temperature offset" 1 "FAIL  Dual PM: sensor 2 corrects temperature" \
+  "${pmst2}" '+ id(temp_offset_2).state;' '+ id(temp_offset).state;'
+mistake "the second PM sensor uses the first one's humidity offset" 1 "FAIL  Dual PM: sensor 2 corrects humidity" \
+  "${pmst2}" '+ id(humidity_offset_2).state;' '+ id(humidity_offset).state;'
+mistake "a timeout filter that publishes a value" 2 "humidity_raw_2 has a timeout filter" \
+  "${pmst2}" $'        - timeout: $pm_dead_after\n    update_interval: $pm_update_interval' $'        - timeout:\n            timeout: $pm_dead_after\n            value: 0\n    update_interval: $pm_update_interval'
+mistake "a timeout filter of 0 seconds" 2 "humidity_raw_2 has a timeout filter" \
+  "${pmst2}" $'        - timeout: $pm_dead_after\n    update_interval: $pm_update_interval' $'        - timeout: 0s\n    update_interval: $pm_update_interval'
+mistake "a timeout time that is a tagged text" 2 "humidity_raw_2 has a timeout filter" \
+  "${pmst2}" $'        - timeout: $pm_dead_after\n    update_interval: $pm_update_interval' $'        - timeout: !lambda $pm_dead_after\n    update_interval: $pm_update_interval'
+mistake "a timeout time that is a secret" 2 "humidity_raw_2 has a timeout filter" \
+  "${pmst2}" $'        - timeout: $pm_dead_after\n    update_interval: $pm_update_interval' $'        - timeout: !secret $pm_dead_after\n    update_interval: $pm_update_interval'
+mistake "two timeout filters" 2 "pm_1_0_2 has more than one timeout filter" \
+  "${pmst2}" $'        - timeout: $pm_dead_after\n    pm_10_0:' $'        - timeout: $pm_dead_after\n        - timeout: $pm_dead_after\n    pm_10_0:'
+mistake "a filter on the PM10.0 of the first sensor" 2 "pm_10_0 has a filter that is not tested" \
+  "${pmst}" $'        - throttle_average: $pm_publish_interval\n    pm_0_3um:' $'        - throttle_average: $pm_publish_interval\n        - multiply: 2\n    pm_0_3um:'
+mistake "a filter on the PM1.0 of the second sensor" 2 "pm_1_0_2 has a filter that is not tested" \
+  "${pmst2}" $'        - timeout: $pm_dead_after\n    pm_10_0:' $'        - timeout: $pm_dead_after\n        - multiply: 2\n    pm_10_0:'
+mistake "an average that gives up when sensor 1 is missing" 1 "FAIL  Dual PM: average" \
+  "${avg}" $'id(temp_2).state;\n      if (isnan(a)) return b;' $'id(temp_2).state;\n      if (isnan(a)) return NAN;'
+mistake "an upload with an empty channel object, which the strict parser refuses" 1 "FAIL  Dual PM upload: valid JSON" \
+  "${api2}" 'if (c.empty()) return;' ''
+mistake "an upload that does not average" 1 "FAIL  Dual PM upload: right values" \
+  "${api2}" 'return (a + b) / 2.0f;' 'return a;'
+mistake "an upload that truncates the mean of the two particle counts" 1 "FAIL  Dual PM upload: right values" \
+  "${api2}" 'to_string(pm01);' 'to_string((int)pm01);'
+mistake "an upload that truncates a channel value" 1 "FAIL  Dual PM upload: right values" \
+  "${api2}" 'c += std::string("\"") + name + "\":" + to_string(v);' 'c += std::string("\"") + name + "\":" + to_string((int)v);'
+mistake "a temperature setting of the second sensor that is not restored" 2 "temp_offset_2 is not restored" \
+  "${pmst2}" $'    id: temp_offset_2\n    min_value: -10.0\n    max_value: 10.0\n    step: 0.01\n    initial_value: 0.0\n    restore_value: true' $'    id: temp_offset_2\n    min_value: -10.0\n    max_value: 10.0\n    step: 0.01\n    initial_value: 0.0\n    restore_value: false'
+mistake "a dual-PM check that is not called" 1 "checks ran" \
+  "${host}/harness.cpp" $'    dual_average_round();\n' ''
 mistake "a group of checks that is not called" 1 "checks ran" \
   "${host}/harness.cpp" $'    climate_round();\n' ''
 mistake "a sandbox with the host's network" 2 "the sandbox is not isolated" \

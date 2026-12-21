@@ -13,6 +13,9 @@ substitutions:
   pm_publish_interval: "60s"
 sensor:
   - platform: pmsx003
+    # The id lets a device !extend the names of the outputs below (nested outputs cannot be
+    # extended on their own): the dual-PM Open Air renames them to "(1)".
+    id: pms5003t_1
     # Readout stays at 30s ($pm_update_interval) to keep the fan spinning; PM publishing is
     # decoupled to 60s ($pm_publish_interval) via throttle_average filters on each PM output.
     # Temperature/humidity are left at the 30s readout cadence.
@@ -315,6 +318,7 @@ select:
 button:
   - platform: template
     name: "PMS5003T Reset Temperature Calibration"
+    id: reset_temp_calibration
     entity_category: config
     web_server:
       sorting_group_id: grp_pm25
@@ -327,6 +331,7 @@ button:
           value: 0.0
   - platform: template
     name: "PMS5003T Reset Humidity Calibration"
+    id: reset_humidity_calibration
     entity_category: config
     web_server:
       sorting_group_id: grp_pm25
