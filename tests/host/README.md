@@ -12,7 +12,7 @@ tests/host/selftest.sh              # checks that run.sh notices mistakes
 `extract.py` takes the lambdas from `packages/*.yaml` on every run, so the tests always
 use the current code. It stops when a lambda is renamed or moved, when a filter is added
 before or after a tested PM2.5, temperature or humidity lambda or after an AQI or score
-lambda, when PM2.5 no longer updates the AQI, or when a PM2.5, temperature, humidity or
+lambda, when the AQI no longer follows PM2.5, or when a PM2.5, temperature, humidity or
 CO2 ABC interval setting is no longer restored after a restart. `stubs.h` replaces the
 ESPHome objects, and `harness.cpp` feeds random and edge values and checks properties.
 The same seed gives the same run. Below 1000 rounds not every check may get its turn;

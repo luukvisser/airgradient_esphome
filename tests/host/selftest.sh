@@ -81,11 +81,9 @@ mistake "a filter after a tested lambda" 2 "humidity has a filter that is not te
 mistake "a filter on the particle count" 2 "pm_0_3um has a filter that is not tested" \
   "${pms}" $'    update_interval: $pm_update_interval\n' $'        - multiply: 2\n    update_interval: $pm_update_interval\n'
 mistake "a filter on the AQI" 2 "pm_2_5_aqi has a filter that is not tested" \
-  "${aqi}" $'    update_interval: never\n' $'    update_interval: never\n    filters:\n      - multiply: 2\n'
-for sensor in "${pms}" "${pmst}"; do
-  mistake "an AQI that ${sensor} does not update" 2 "pm_2_5 does not update the AQI" \
-    "${sensor}" $'    on_value:\n      - component.update: pm_2_5_aqi\n' ''
-done
+  "${aqi}" $'    filters:\n      - lambda: |-\n' $'    filters:\n      - multiply: 2\n      - lambda: |-\n'
+mistake "an AQI that follows the wrong sensor" 2 "does not follow pm_2_5" \
+  "${aqi}" $'    source_id: pm_2_5\n' $'    source_id: pm_2_5_raw\n'
 mistake "an AQI that is not rounded" 1 "FAIL  AQI: a whole number" \
   "${aqi}" 'return round((100.0' 'return ((100.0'
 mistake "a filter on the raw temperature" 2 "temp_raw has a filter that is not tested" \

@@ -37,7 +37,7 @@ WANTED = {
     "pms_preset": (PMS, "pm_2_5_batch_preset", "float s =", "void %s(std::string x)"),
     "pmst_pm25": (PMST, "pm_2_5", "EPA Formula", f"{F} %s()"),
     "pmst_preset": (PMST, "pm_2_5_batch_preset", "float s =", "void %s(std::string x)"),
-    "pm_aqi": (AQI, "pm_2_5_aqi", "Hazardous", f"{F} %s()"),
+    "pm_aqi": (AQI, "pm_2_5_aqi", "Hazardous", f"{F} %s(float x)"),
     "pmst_temp": (PMST, "temp", "temp_scale", f"{F} %s(float x)"),
     "pmst_humidity": (PMST, "humidity", "humidity_scale", f"{F} %s(float x)"),
     "sht_temp": (SHT, "temp", "temp_scale", f"{F} %s(float x)"),
@@ -158,11 +158,8 @@ def main():
         filters = item.get("filters", [])
         if len(filters) != (0 if "lambda" in item else 1):
             sys.exit(f"extract.py: {pkg}.yaml {ident} has a filter that is not tested")
-    for pkg in (PMS, PMST):
-        if entity(pkg, "pm_2_5", "id").get("on_value") != [
-            {"component.update": "pm_2_5_aqi"}
-        ]:
-            sys.exit(f"extract.py: {pkg}.yaml pm_2_5 does not update the AQI")
+    if entity(AQI, "pm_2_5_aqi", "source_id")["source_id"] != "pm_2_5":
+        sys.exit(f"extract.py: {AQI}.yaml pm_2_5_aqi does not follow pm_2_5")
     for pkg, ident in INPUTS:
         for item in entity(pkg, ident, "id").get("filters", []):
             if set(item) != {"throttle_average"}:

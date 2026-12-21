@@ -149,8 +149,6 @@ sensor:
       }
       // EPA formula can go negative at high humidity + low PM; clamp to physical floor.
       return result < 0.0 ? 0.0 : result;
-    on_value:
-      - component.update: pm_2_5_aqi
   - platform: copy
     source_id: temp_raw
     name: "Temperature"
