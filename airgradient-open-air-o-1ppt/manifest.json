@@ -1,0 +1,23 @@
+{
+  "name": "AirGradient Open Air (dual PM)",
+  "version": "1.0.0",
+  "home_assistant_domain": "esphome",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32-C3",
+      "parts": [
+        {
+          "path": "firmware/1.0.0/airgradient-open-air-o-1ppt.factory.bin",
+          "offset": 0
+        }
+      ],
+      "ota": {
+        "path": "firmware/1.0.0/airgradient-open-air-o-1ppt.ota.bin",
+        "md5": "9a8e8580afe41884efc4d879eabded17",
+        "release_url": "https://github.com/luukvisser/airgradient_esphome/releases/tag/airgradient-open-air-o-1ppt%2Fv1.0.0",
+        "summary": "AirGradient Open Air (dual PM) firmware v1.0.0"
+      }
+    }
+  ]
+}

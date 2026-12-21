@@ -3,7 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>ESPHome firmware</title>
+    <title>AirGradient ONE &amp; Open Air — ESPHome firmware</title>
+    <meta name="description" content="ESPHome firmware for the AirGradient ONE and Open Air: install from your browser over USB, change settings live in Home Assistant, and choose when to install OTA updates." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="AirGradient ONE &amp; Open Air — ESPHome firmware" />
+    <meta property="og:description" content="ESPHome firmware for the AirGradient ONE and Open Air: install from your browser over USB, change settings live in Home Assistant, and choose when to install OTA updates." />
+    <meta property="og:image" content="https://raw.githubusercontent.com/luukvisser/airgradient_esphome/main/docs/images/social-preview.png" />
+    <meta name="twitter:card" content="summary_large_image" />
     <script
       type="module"
       src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"
@@ -39,7 +45,7 @@
     </style>
   </head>
   <body>
-    <h1>ESPHome firmware</h1>
+    <h1>AirGradient ONE &amp; Open Air — ESPHome firmware</h1>
     <p class="subtitle">
       Firmware built with <a href="https://esphome.io/">ESPHome</a>. Connect a
       device over USB in Chrome or Edge on desktop and click Connect. Already
@@ -70,6 +76,18 @@
     <a href="https://github.com/luukvisser/airgradient_esphome/releases/tag/airgradient-open-air%2Fv2.1.2">release notes</a>
   </p>
   <esp-web-install-button manifest="airgradient-open-air/manifest.json"></esp-web-install-button>
+</div>
+
+<div class="device">
+  <h2>AirGradient Open Air (dual PM)</h2>
+  <p>Outdoor monitor with two PM sensors (O-1PPT) — PM2.5, VOC/NOx, temp/humidity.</p>
+  <p class="meta">
+    Latest version: <strong>v1.0.0</strong> &middot;
+    Chip: <code>ESP32-C3</code> &middot;
+    <a href="airgradient-open-air-o-1ppt/manifest.json">manifest.json</a> &middot;
+    <a href="https://github.com/luukvisser/airgradient_esphome/releases/tag/airgradient-open-air-o-1ppt%2Fv1.0.0">release notes</a>
+  </p>
+  <esp-web-install-button manifest="airgradient-open-air-o-1ppt/manifest.json"></esp-web-install-button>
 </div>
 
 
