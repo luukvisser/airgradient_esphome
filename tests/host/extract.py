@@ -44,7 +44,7 @@ WANTED = {
     "sht_humidity": (SHT, "humidity", "humidity_scale", f"{F} %s(float x)"),
     "go_score": (GO, "go_iaqs_score", "co2_score", f"{F} %s()"),
     "go_summary": (GO, "go_iaqs_score", "Unhealthy", "void %s(float x)"),
-    "api_body": (API, "ag_upload", "freeHeap", "std::string %s()"),
+    "api_body": (API, "ag_payload", "freeHeap", "std::string %s()"),
     "api_boot_body": (API, None, "-50,", "std::string %s()"),
 }
 # Limits and options a user can set; the fuzzer stays inside them.

@@ -68,6 +68,39 @@ sensor:
     update_interval: never
     web_server:
       sorting_group_id: grp_system
+text_sensor:
+  # The upload JSON, built on demand. Kept as its own item with a plain
+  # `lambda:` field so a device can !extend just the payload (e.g. the dual-PM
+  # Open Air drops rco2 and adds per-channel values) without copying the
+  # retrying upload script around it. `component.update` runs the lambda and
+  # publishes synchronously, so the script reads .state right after updating.
+  - platform: template
+    id: ag_payload
+    name: "AG Upload Payload"
+    internal: true
+    update_interval: never
+    # Build JSON manually so NaN sensor values (sensor not yet ready or a
+    # transient read error) are omitted rather than sent as the string "nan",
+    # which the API rejects with a 4xx error. wifi always present: use -50
+    # placeholder if the 60 s WiFi-signal update hasn't fired yet (matches
+    # boot-ping behaviour).
+    lambda: |-
+      std::string j = "{";
+      j += "\"wifi\":" + to_string(isnan(id(wifi_dbm).state) ? -50 : (int)id(wifi_dbm).state);
+      if (!isnan(id(co2).state)) j += ",\"rco2\":" + to_string((int)id(co2).state);
+      if (!isnan(id(pm_1_0).state)) j += ",\"pm01\":" + to_string((int)id(pm_1_0).state);
+      if (!isnan(id(pm_2_5_raw).state)) j += ",\"pm02\":" + to_string(id(pm_2_5_raw).state);
+      if (!isnan(id(pm_10_0).state)) j += ",\"pm10\":" + to_string((int)id(pm_10_0).state);
+      if (!isnan(id(pm_0_3um).state)) j += ",\"pm003Count\":" + to_string((int)id(pm_0_3um).state);
+      if (!isnan(id(temp_raw).state)) j += ",\"atmp\":" + to_string(id(temp_raw).state);
+      if (!isnan(id(humidity_raw).state)) j += ",\"rhum\":" + to_string(id(humidity_raw).state);
+      if (!isnan(id(voc).state)) j += ",\"tvocIndex\":" + to_string((int)id(voc).state);
+      if (!isnan(id(nox).state)) j += ",\"noxIndex\":" + to_string((int)id(nox).state);
+      j += ",\"boot\":" + to_string(id(boot_count));
+      j += ",\"resetReason\":" + to_string((int)esp_reset_reason());
+      j += ",\"freeHeap\":" + to_string((int)heap_caps_get_free_size(MALLOC_CAP_8BIT));
+      j += "}";
+      return j;
 switch:
   - platform: template
     name: "Upload to AirGradient Dashboard"
@@ -102,6 +135,8 @@ script:
                     # watchdog extension while the link is down.
                     - wifi.connected:
                 then:
+                  # Rebuild the payload for this attempt, then post it.
+                  - component.update: ag_payload
                   - http_request.post:
                       # https://api.airgradient.com/public/docs/api/v1/
                       # AirGradient URL with the MAC address all lower case
@@ -109,29 +144,8 @@ script:
                         return "https://hw.airgradient.com/sensors/airgradient:" + get_mac_address() + "/measures";
                       request_headers:
                         Content-Type: application/json
-                      # Build JSON manually so NaN sensor values (sensor not yet
-                      # ready or a transient read error) are omitted rather than
-                      # sent as the string "nan", which the API rejects with a
-                      # 4xx error. wifi always present: use -50 placeholder if
-                      # the 60 s WiFi-signal update hasn't fired yet (matches
-                      # boot-ping behaviour).
                       body: !lambda |-
-                        std::string j = "{";
-                        j += "\"wifi\":" + to_string(isnan(id(wifi_dbm).state) ? -50 : (int)id(wifi_dbm).state);
-                        if (!isnan(id(co2).state)) j += ",\"rco2\":" + to_string((int)id(co2).state);
-                        if (!isnan(id(pm_1_0).state)) j += ",\"pm01\":" + to_string((int)id(pm_1_0).state);
-                        if (!isnan(id(pm_2_5_raw).state)) j += ",\"pm02\":" + to_string(id(pm_2_5_raw).state);
-                        if (!isnan(id(pm_10_0).state)) j += ",\"pm10\":" + to_string((int)id(pm_10_0).state);
-                        if (!isnan(id(pm_0_3um).state)) j += ",\"pm003Count\":" + to_string((int)id(pm_0_3um).state);
-                        if (!isnan(id(temp_raw).state)) j += ",\"atmp\":" + to_string(id(temp_raw).state);
-                        if (!isnan(id(humidity_raw).state)) j += ",\"rhum\":" + to_string(id(humidity_raw).state);
-                        if (!isnan(id(voc).state)) j += ",\"tvocIndex\":" + to_string((int)id(voc).state);
-                        if (!isnan(id(nox).state)) j += ",\"noxIndex\":" + to_string((int)id(nox).state);
-                        j += ",\"boot\":" + to_string(id(boot_count));
-                        j += ",\"resetReason\":" + to_string((int)esp_reset_reason());
-                        j += ",\"freeHeap\":" + to_string((int)heap_caps_get_free_size(MALLOC_CAP_8BIT));
-                        j += "}";
-                        return j;
+                        return id(ag_payload).state;
                       on_response:
                         then:
                           - lambda: |-
