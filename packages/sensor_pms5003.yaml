@@ -144,8 +144,6 @@ sensor:
       }
       // EPA formula can go negative at high humidity + low PM; clamp to physical floor.
       return result < 0.0 ? 0.0 : result;
-    on_value:
-      - component.update: pm_2_5_aqi
 number:
   - platform: template
     # Stored as the calibration factor × 100 so the web UI shows three decimals of it

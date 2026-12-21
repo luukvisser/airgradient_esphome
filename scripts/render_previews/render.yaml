@@ -18,7 +18,7 @@ esphome:
             id(humidity).publish_state(reading("HUMIDITY", 48));
             id(voc).publish_state(reading("VOC", 130));
             id(nox).publish_state(reading("NOX", 1));
-            id(pm_2_5_aqi).update();
+            // The AQI is a copy sensor: it follows pm_2_5's publish_state above by itself.
             id(go_iaqs_score).update();
             id(led_brightness).make_call().set_value(reading("LED_BRIGHTNESS", 100)).perform();
             id(led_fade).make_call().set_value(reading("LED_FADE", 15)).perform();
